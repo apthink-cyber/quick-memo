@@ -18,8 +18,18 @@
 
 ## 저장 위치와 주의
 
-- 메모·사진·음성은 **이 브라우저의 IndexedDB(`quick-memo`)** 에만 있습니다. GitHub 저장소에는 코드만 있고 메모 내용은 올라가지 않습니다.
+- 메모·사진·음성은 **이 브라우저의 IndexedDB(`quick-memo`)** 에 있습니다. 동기화를 켜면 `apthink-cyber/my-sync-data`(Private)의 `quick-memo/state.json` 과 `quick-memo/media/` 에도 함께 보관돼 PC·휴대폰이 같은 메모를 봅니다.
 - 브라우저 데이터를 지우면 메모도 사라지므로, 중요한 내용은 가끔 `사진·음성 포함` JSON으로 백업하세요.
-- PC와 휴대폰은 저장소가 따로입니다. 기기를 옮길 때는 내보내기 → 가져오기를 사용하세요.
-- 이 저장소는 **공개(public)** 입니다. 사내 기밀·개인정보는 메모에 넣지 마세요.
+- PC와 휴대폰은 저장소가 따로입니다. 동기화를 켜거나, 기기를 옮길 때는 내보내기 → 가져오기를 사용하세요.
+- 이 코드 저장소는 **공개(public)** 이지만 동기화 데이터는 **비공개 저장소**에만 저장됩니다. 사내 기밀·개인정보는 동기화 저장소에도 들어가므로 토큰을 소중히 관리하세요.
 - 시크릿(비공개) 모드에서는 저장이 되지 않을 수 있습니다.
+
+## 기기 간 동기화 (GitHub 비공개 저장소)
+
+상단 **☁️ 동기화** 버튼 → GitHub Fine-grained 토큰을 한 번 넣으면 메모가 자동으로 양쪽에 저장됩니다.
+토큰은 브라우저(localStorage, 키 `apthink:gh_sync_v1`)에만 남고 프롬프트 북 앱과 설정을 공유합니다.
+
+- 토큰 발급: https://github.com/settings/personal-access-tokens/new → Repository access 에서 `my-sync-data` 하나 선택 → Contents: Read and write
+- 동기화 파일: `quick-memo/state.json` (메모·카테고리·삭제 툼스톤), `quick-memo/media/{id}.json` (사진·음성, 파일당 약 1MB 이하만)
+- 병합: 메모별 `updatedAt` 최신 우선, 삭제는 툼스톤으로 전파, 카테고리 설정은 더 최근에 바뀐 쪽
+- 토큰이 없거나 네트워크가 막혀도 이 기기의 IndexedDB 로 정상 동작하고, 나중에 연결하면 합쳐집니다.
