@@ -173,8 +173,29 @@
   .memo-foot{display:flex;justify-content:flex-end;margin-top:8px;opacity:0;transition:opacity .15s}
   .memo:hover .memo-foot,.memo:focus-within .memo-foot{opacity:1}
   @media (hover:none){ .memo-foot{opacity:1} }
-  .del-btn{border:0;background:none;color:var(--faint);font-size:.75rem;cursor:pointer;padding:4px 2px}
+  .del-btn,.edit-btn{border:0;background:none;color:var(--faint);font-size:.75rem;cursor:pointer;padding:4px 2px}
   .del-btn:hover{color:var(--danger)}
+  .edit-btn{color:var(--muted)}
+  .edit-btn:hover{color:var(--accent)}
+  .memo-acts{display:flex;align-items:center;gap:12px}
+  .memo-edited{font-size:.68rem;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 7px;line-height:1.6;white-space:nowrap;cursor:default}
+  /* ---------- 메모 수정 ---------- */
+  .edit-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:.76rem;color:var(--muted)}
+  .edit-text{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);color:var(--text);font:inherit;font-size:.95rem;line-height:1.6;padding:11px 12px;resize:vertical;outline:0}
+  .edit-text:focus{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--card)}
+  .edit-cat-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.78rem;color:var(--muted)}
+  .edit-section{margin-top:16px}
+  .edit-section-head{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-bottom:7px}
+  .edit-section-head .n{color:var(--faint);font-size:.72rem}
+  .edit-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .edit-tip{margin:9px 0 0;font-size:.72rem;color:var(--faint);line-height:1.5}
+  .edit-empty{flex-basis:100%;font-size:.76rem;color:var(--faint);border:1px dashed var(--line-strong);border-radius:12px;padding:10px 12px;text-align:center}
+  /* 세로가 짧은 화면(Z폴드8 펼침 496px)에서는 본문 칸을 줄여 첨부까지 보이게 */
+  @media (max-height:560px){
+    .edit-text{min-height:80px}
+    .edit-section{margin-top:10px}
+    #editAttachStrip .attach-chip img{width:44px;height:44px}
+  }
   /* ---------- empty ---------- */
   .empty{text-align:center;padding:56px 20px;color:var(--muted)}
   .empty .emoji{font-size:2.4rem;display:block;margin-bottom:10px}
@@ -414,6 +435,43 @@
       <button class="ghost-btn" type="button" id="syncFootClose">닫기</button>
     </div>
     </form>
+  </div>
+</div>
+
+<div class="modal-mask" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="cat-modal">
+    <div class="cat-modal-head">
+      <h2 id="editModalTitle">✏️ 메모 수정</h2>
+      <span class="grow"></span>
+      <button class="icon-btn" id="editModalClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="cat-modal-body">
+      <div class="edit-meta">
+        <span id="editCreatedAt"></span>
+        <span class="memo-edited" id="editUpdatedAt" hidden></span>
+      </div>
+      <textarea class="edit-text" id="editText" placeholder="메모 본문" aria-label="메모 본문 수정"></textarea>
+      <div class="edit-cat-row">
+        <span>카테고리</span>
+        <button class="badge" id="editCatBtn" type="button" title="카테고리 바꾸기"><span id="editCatLabel"></span> <span class="caret">▾</span></button>
+      </div>
+      <div class="edit-section">
+        <div class="edit-section-head">첨부 <span class="n" id="editAttachCount"></span></div>
+        <div class="attach-strip" id="editAttachStrip"></div>
+        <div class="edit-tools">
+          <button class="tool-btn" id="editImageBtn" type="button" title="사진 추가">🖼️ 사진 추가</button>
+          <button class="tool-btn" id="editAudioBtn" type="button" title="음성 파일 추가">🎵 음성 추가</button>
+          <input type="file" id="editImageInput" accept="image/*" multiple hidden>
+          <input type="file" id="editAudioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
+        </div>
+        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. × 를 누른 첨부는 저장할 때 지워져요.</p>
+      </div>
+    </div>
+    <div class="cat-modal-foot">
+      <button class="ghost-btn" id="editCancelBtn" type="button">취소</button>
+      <span class="grow"></span>
+      <button class="save-btn" id="editSaveBtn" type="button">저장</button>
+    </div>
   </div>
 </div>
 
@@ -727,6 +785,8 @@
       </button>`).join('');
   }
 
+  const isEdited = m => !!(m && m.updatedAt && m.createdAt && m.updatedAt > m.createdAt);
+
   function memoCardHtml(m) {
     const d = new Date(m.createdAt);
     const lines = m.text.split('\n');
@@ -739,6 +799,7 @@
       <article class="memo" data-id="${m.id}">
         <div class="memo-head">
           <time class="memo-time" datetime="${m.createdAt}">${fmtDateTime(d)}</time>
+          ${isEdited(m) ? `<span class="memo-edited" title="수정 ${fmtDateTime(new Date(m.updatedAt))}">수정됨</span>` : ''}
           <span class="grow"></span>
           <button class="badge" style="${catStyle(cat)}" data-act="cat" data-id="${m.id}" title="카테고리 바꾸기">
             ${cat.emoji} ${escapeHtml(cat.name)} <span class="caret">▾</span>
@@ -749,7 +810,10 @@
         ${isLong ? `<button class="more-btn" data-act="more" data-id="${m.id}">${open ? '접기' : '더 보기'}</button>` : ''}
         <div class="memo-media" data-media="${m.id}"></div>
         <div class="memo-foot">
-          <button class="del-btn" data-act="del" data-id="${m.id}">삭제</button>
+          <div class="memo-acts">
+            <button class="edit-btn" data-act="edit" data-id="${m.id}" title="이 메모 수정">✏️ 수정</button>
+            <button class="del-btn" data-act="del" data-id="${m.id}">삭제</button>
+          </div>
         </div>
       </article>`;
   }
@@ -1026,6 +1090,7 @@
     }
     if (files.length) {
       e.preventDefault();
+      if (editState.open) { addEditImages(files); return; }
       addImages(files);
       toast('붙여넣은 사진을 첨부했어요 (자동 압축)');
     }
@@ -1135,7 +1200,7 @@
     catMenuTarget = target;
     const curId = target.kind === 'memo'
       ? (memos.find(m => m.id === target.id) || {}).categoryId
-      : composerCatId;
+      : target.kind === 'edit' ? editState.catId : composerCatId;
     menu.innerHTML = categories.map(c => `
       <button data-cat="${escapeHtml(c.id)}" style="${catStyle(c)}">
         <span class="mark"></span>${c.emoji} ${escapeHtml(c.name)}${c.id === curId ? ' <span style="margin-left:auto;color:var(--accent)">✓</span>' : ''}
@@ -1144,9 +1209,12 @@
         ? `<button class="auto" data-cat-auto="1">↺ 자동 분류로 되돌리기</button>` : '')
       + (target.kind === 'composer' && composerCatId
         ? `<button class="auto" data-cat-auto="1">↺ 자동 분류로 되돌리기</button>` : '')
-      + `<button class="edit-cats" data-cat-edit="1">⚙️ 카테고리 편집…</button>`;
+      + (target.kind === 'edit'
+        ? `<button class="auto" data-cat-auto="1">↺ 본문으로 자동 분류</button>`
+        : `<button class="edit-cats" data-cat-edit="1">⚙️ 카테고리 편집…</button>`);
     const r = anchor.getBoundingClientRect();
     menu.classList.add('open');
+    menu.style.zIndex = '95'; // 수정 창(z-index 85) 위로
     const mw = menu.offsetWidth, mh = menu.offsetHeight;
     let left = Math.min(r.left, window.innerWidth - mw - 10);
     let top = r.bottom + 6;
@@ -1154,7 +1222,7 @@
     menu.style.left = Math.max(10, left) + 'px';
     menu.style.top = top + 'px';
   }
-  function closeCatMenu() { $('#catMenu').classList.remove('open'); catMenuTarget = null; }
+  function closeCatMenu() { $('#catMenu').classList.remove('open'); $('#catMenu').style.zIndex = ''; catMenuTarget = null; }
 
   $('#catMenu').addEventListener('click', async e => {
     const btn = e.target.closest('button');
@@ -1163,6 +1231,11 @@
     if (btn.dataset.catEdit) { closeCatMenu(); openCatModal(); return; }
     if (btn.dataset.catAuto) {
       if (t.kind === 'composer') { composerCatId = null; refreshCatPreview(); }
+      else if (t.kind === 'edit') {
+        editState.manual = false;
+        editState.catId = classify($('#editText').value);
+        renderEditCat();
+      }
       else {
         const m = memos.find(x => x.id === t.id);
         if (m) { m.categoryId = classify(m.text); m.category = catById(m.categoryId).name; m.categoryManual = false; m.updatedAt = new Date().toISOString(); await dbApi.putMemo(m); await render(); scheduleSyncPush(); }
@@ -1171,6 +1244,7 @@
       const catId = btn.dataset.cat;
       if (!catHasId(catId)) { closeCatMenu(); return; }
       if (t.kind === 'composer') { composerCatId = catId; refreshCatPreview(); }
+      else if (t.kind === 'edit') { editState.catId = catId; editState.manual = true; renderEditCat(); }
       else {
         const m = memos.find(x => x.id === t.id);
         if (m) { m.categoryId = catId; m.category = catById(catId).name; m.categoryManual = true; m.updatedAt = new Date().toISOString(); await dbApi.putMemo(m); await render(); scheduleSyncPush(); }
@@ -1179,7 +1253,7 @@
     closeCatMenu();
   });
   document.addEventListener('click', e => {
-    if (!e.target.closest('#catMenu') && !e.target.closest('[data-act="cat"]') && !e.target.closest('#catPreview')) closeCatMenu();
+    if (!e.target.closest('#catMenu') && !e.target.closest('[data-act="cat"]') && !e.target.closest('#catPreview') && !e.target.closest('#editCatBtn')) closeCatMenu();
   });
   window.addEventListener('resize', closeCatMenu);
 
@@ -1376,6 +1450,248 @@
   $('#catModal').addEventListener('click', e => { if (e.target.id === 'catModal') closeCatModal(); });
 
   /* ============================================================
+   * 8-3. 메모 수정 (본문·카테고리·첨부)
+   * ============================================================ */
+  const editState = {
+    open: false,
+    id: null,
+    catId: NONE_ID,
+    manual: false,
+    kept: [],     // 유지할 기존 첨부 {id,type,mime,name,url}
+    added: [],    // 새로 붙인 첨부 {tmpId,type,blob,mime,name,width,height,url}
+    removed: [],  // 저장 때 지울 기존 첨부 id
+    urls: []      // 정리할 objectURL
+  };
+
+  function editUrlsClear() {
+    for (const u of editState.urls) { try { URL.revokeObjectURL(u); } catch (e) {} }
+    editState.urls = [];
+  }
+
+  function renderEditCat() {
+    const cat = catById(editState.catId);
+    $('#editCatBtn').style.cssText = catStyle(cat);
+    $('#editCatLabel').textContent = `${cat.emoji} ${cat.name}${editState.manual ? ' · 직접 지정' : ' · 자동'}`;
+  }
+
+  function editChip(item, kind) {
+    const chip = document.createElement('div');
+    chip.className = 'attach-chip';
+    if (item.type === 'image') {
+      const img = document.createElement('img');
+      img.src = item.url; img.alt = item.name || '사진';
+      chip.appendChild(img);
+    } else {
+      const icon = document.createElement('span');
+      icon.textContent = '🎵';
+      icon.style.fontSize = '22px';
+      chip.appendChild(icon);
+    }
+    const nm = document.createElement('span');
+    nm.className = 'name';
+    nm.textContent = item.type === 'audio' ? (item.name || '음성 파일') : (kind === 'added' ? '새 사진' : '사진');
+    chip.appendChild(nm);
+    const x = document.createElement('button');
+    x.className = 'x'; x.type = 'button'; x.textContent = '×';
+    x.setAttribute('aria-label', '이 첨부 지우기');
+    x.addEventListener('click', () => {
+      if (kind === 'kept') {
+        editState.kept = editState.kept.filter(q => q.id !== item.id);
+        if (!editState.removed.includes(item.id)) editState.removed.push(item.id);
+      } else {
+        editState.added = editState.added.filter(q => q.tmpId !== item.tmpId);
+        if (item.url) {
+          try { URL.revokeObjectURL(item.url); } catch (e) {}
+          editState.urls = editState.urls.filter(u => u !== item.url);
+        }
+      }
+      renderEditAttach();
+    });
+    chip.appendChild(x);
+    return chip;
+  }
+
+  function renderEditAttach() {
+    const box = $('#editAttachStrip');
+    box.innerHTML = '';
+    if (!editState.kept.length && !editState.added.length) {
+      const p = document.createElement('div');
+      p.className = 'edit-empty';
+      p.textContent = '첨부 없음 · 사진이나 음성을 더할 수 있어요';
+      box.appendChild(p);
+    }
+    for (const k of editState.kept) box.appendChild(editChip(k, 'kept'));
+    for (const a of editState.added) box.appendChild(editChip(a, 'added'));
+    const imgs = editState.kept.filter(x => x.type === 'image').length + editState.added.filter(x => x.type === 'image').length;
+    const auds = editState.kept.filter(x => x.type === 'audio').length + editState.added.filter(x => x.type === 'audio').length;
+    $('#editAttachCount').textContent = (imgs || auds)
+      ? `${imgs ? `사진 ${imgs}` : ''}${imgs && auds ? ' · ' : ''}${auds ? `음성 ${auds}` : ''}`
+      : '';
+  }
+
+  async function openEditModal(id) {
+    const m = memos.find(x => x.id === id);
+    if (!m) return;
+    closeCatMenu();
+    closeMenus();
+    editUrlsClear();
+    editState.open = true;
+    editState.id = m.id;
+    editState.catId = m.categoryId && catHasId(m.categoryId) ? m.categoryId : NONE_ID;
+    editState.manual = !!m.categoryManual;
+    editState.kept = [];
+    editState.added = [];
+    editState.removed = [];
+    $('#editText').value = m.text || '';
+    $('#editCreatedAt').textContent = `작성 ${fmtDateTime(new Date(m.createdAt))}`;
+    const upd = $('#editUpdatedAt');
+    const edited = isEdited(m);
+    upd.hidden = !edited;
+    upd.textContent = edited ? `수정됨 ${fmtDateTime(new Date(m.updatedAt))}` : '';
+    renderEditCat();
+    renderEditAttach();
+    $('#editModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if ((m.mediaIds || []).length) $('#editAttachCount').textContent = '불러오는 중…';
+    for (const mid of (m.mediaIds || [])) {
+      let rec = null;
+      try { rec = await dbApi.getMedia(mid); } catch (e) {}
+      if (!rec) continue;
+      let url = '';
+      if (rec.type === 'image') {
+        url = URL.createObjectURL(rec.blob);
+        editState.urls.push(url);
+      }
+      editState.kept.push({ id: mid, type: rec.type, mime: rec.mime, name: rec.name || '', url });
+    }
+    if (!editState.open || editState.id !== id) return; // 불러오는 사이에 닫혔으면 그대로 둠
+    renderEditAttach();
+  }
+
+  function closeEditModal() {
+    if (!editState.open) return;
+    editState.open = false;
+    editState.id = null;
+    editState.kept = [];
+    editState.added = [];
+    editState.removed = [];
+    editUrlsClear();
+    $('#editModal').classList.remove('open');
+    document.body.style.overflow = '';
+    closeCatMenu();
+  }
+
+  async function addEditImages(files) {
+    let n = 0;
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      try {
+        const c = await compressImage(file);
+        const url = URL.createObjectURL(c.blob);
+        editState.urls.push(url);
+        editState.added.push({
+          tmpId: uid(), type: 'image', blob: c.blob, mime: c.mime,
+          width: c.width, height: c.height, name: file.name || '사진', url
+        });
+        n++;
+      } catch (e) {
+        toast('사진을 추가하지 못했어요: ' + e.message);
+      }
+    }
+    if (n) {
+      renderEditAttach();
+      toast(`사진 ${n}장을 추가했어요 (자동 압축)`);
+    }
+  }
+
+  function addEditAudio(file) {
+    const MAX = 25 * 1024 * 1024;
+    if (file.size > MAX) { toast('음성 파일은 25MB까지 붙일 수 있어요'); return; }
+    editState.added.push({
+      tmpId: uid(), type: 'audio', blob: file, mime: file.type || 'audio/mpeg',
+      name: file.name || '음성 파일', url: ''
+    });
+    renderEditAttach();
+    toast('음성을 더했어요 · 저장을 누르면 반영돼요');
+  }
+
+  async function saveEdit() {
+    const id = editState.id;
+    const m = id ? memos.find(x => x.id === id) : null;
+    if (!m) { closeEditModal(); toast('메모를 찾지 못했어요'); return; }
+    const text = $('#editText').value.replace(/\s+$/, '');
+    if (!text.trim() && !editState.kept.length && !editState.added.length) {
+      toast('본문을 입력하거나 사진·음성을 남겨 주세요');
+      $('#editText').focus();
+      return;
+    }
+    const btn = $('#editSaveBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const now = new Date().toISOString();
+    try {
+      for (const mid of editState.removed) {
+        try { await dbApi.deleteMedia(mid); } catch (e) {}
+        deadMedia[mid] = now;
+      }
+      if (editState.removed.length) saveDeadMedia();
+
+      const mediaIds = editState.kept.map(k => k.id);
+      for (const p of editState.added) {
+        const mid = uid();
+        await dbApi.putMedia({
+          id: mid, memoId: m.id, type: p.type, mime: p.mime,
+          name: p.name || '', width: p.width || null, height: p.height || null,
+          blob: p.blob, createdAt: now
+        });
+        mediaInfoCache.set(mid, { type: p.type, mime: p.mime, name: p.name || '', width: p.width || null, height: p.height || null });
+        mediaIds.push(mid);
+      }
+
+      m.text = text;
+      m.categoryId = catHasId(editState.catId) ? editState.catId : NONE_ID;
+      m.category = catById(m.categoryId).name;
+      m.categoryManual = !!editState.manual;
+      m.mediaIds = mediaIds;
+      m.updatedAt = now;   // 작성 시각(createdAt)은 그대로 둔다
+      await dbApi.putMemo(m);
+    } catch (e) {
+      btn.disabled = false;
+      toast('수정을 저장하지 못했어요: ' + (e && e.message ? e.message : e));
+      return;
+    }
+    btn.disabled = false;
+    const cat = catById(m.categoryId);
+    closeEditModal();
+    await render();
+    toast('수정했어요 · ' + cat.emoji + ' ' + cat.name);
+    scheduleSyncPush();
+  }
+
+  $('#editSaveBtn').addEventListener('click', saveEdit);
+  $('#editCancelBtn').addEventListener('click', closeEditModal);
+  $('#editModalClose').addEventListener('click', closeEditModal);
+  $('#editModal').addEventListener('click', e => { if (e.target.id === 'editModal') closeEditModal(); });
+  $('#editText').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); saveEdit(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeEditModal(); }
+  });
+  $('#editImageBtn').addEventListener('click', () => $('#editImageInput').click());
+  $('#editImageInput').addEventListener('change', e => {
+    addEditImages(Array.from(e.target.files || []));
+    e.target.value = '';
+  });
+  $('#editAudioBtn').addEventListener('click', () => $('#editAudioInput').click());
+  $('#editAudioInput').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) addEditAudio(f);
+    e.target.value = '';
+  });
+  $('#editCatBtn').addEventListener('click', () => {
+    openCatMenu($('#editCatBtn'), { kind: 'edit' });
+  });
+
+  /* ============================================================
    * 9. 타임라인 이벤트
    * ============================================================ */
   $('#timeline').addEventListener('click', async e => {
@@ -1384,6 +1700,7 @@
     const act = actEl.dataset.act;
     const id = actEl.dataset.id;
     if (act === 'cat') { openCatMenu(actEl, { kind: 'memo', id }); return; }
+    if (act === 'edit') { openEditModal(id); return; }
     if (act === 'more') {
       if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
       render(); return;
@@ -1422,7 +1739,7 @@
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); closeCatModal(); closeSyncModal(); }
+    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); closeCatModal(); closeSyncModal(); closeEditModal(); }
   });
 
   /* ============================================================
