@@ -5,6 +5,8 @@
  *   → 한 앱에서 토큰을 넣으면 다른 앱도 자동으로 연결된다.
  * - 네트워크 요청은 api.github.com 으로만 나가며, 저장소 파일은 Contents API 로 읽고 쓴다.
  * - 토큰은 이 브라우저의 localStorage 에만 저장되고 어디에도 전송되지 않는다.
+ * - `#sync=<토큰>` 링크로 들어오면 한 번에 연결된다 (autoConnect).
+ *   코드에는 토큰 값을 넣지 않고, 주소의 해시에서 읽은 값만 쓴다.
  */
 (function (global) {
   'use strict';
@@ -232,10 +234,83 @@
     });
   }
 
+  /* ---------------- URL 해시(#sync=토큰) 원클릭 연결 --------------
+   * 대화·메시지로 받은 `https://apthink-cyber.github.io/quick-memo/#sync=<토큰>` 링크를
+   * 한 번 열면 토큰을 저장하고 주소창에서 해시를 지운 뒤 앱이 바로 동기화한다.
+   * 저장 위치는 두 앱이 함께 쓰는 공통 키라서, 링크를 연 앱과 같은 origin 의
+   * 다른 앱(프롬프트 북 ↔ 빠른 메모)도 같이 연결된다.
+   * 여기에는 토큰 값을 적지 않는다 — 해시에서 읽은 값만 쓴다.
+   */
+  var HASH_MIN = 8;
+  var HASH_MAX = 255;
+
+  /* 해시에서 `sync` 값을 꺼낸다. 없거나 토큰 모양이 아니면 '' */
+  function hashToken() {
+    var h = String(location.hash || '');
+    if (h.length < 2) return '';
+    var raw = h.charAt(0) === '#' ? h.slice(1) : h;
+    var val = '';
+    try {
+      var p = new URLSearchParams(raw);
+      val = p.get('sync') || '';
+    } catch (e) { val = ''; }
+    if (!val) {
+      var m = /(?:^|[&;])sync=([^&;]*)/.exec(raw);
+      if (m) {
+        try { val = decodeURIComponent(m[1]); } catch (e2) { val = m[1]; }
+      }
+    }
+    val = String(val || '').trim();
+    if (val.length < HASH_MIN || val.length > HASH_MAX) return '';
+    /* 토큰은 URL 에 안전한 문자만 쓴다 (github_pat_... · ghp_...) */
+    if (!/^[A-Za-z0-9_.\-]+$/.test(val)) return '';
+    return val;
+  }
+
+  /* 주소창·브라우저 히스토리에서 해시를 지운다 (토큰이 남지 않게) */
+  function stripHash() {
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {
+      try { location.hash = ''; } catch (e2) {}
+    }
+  }
+
+  /* 해시에 토큰이 있으면 공통 설정에 저장하고 해시를 지운다. 저장했으면 true */
+  function takeHashToken() {
+    var token = hashToken();
+    if (!token) return false;
+    writeCfg({ token: token, owner: OWNER, repo: REPO, branch: BRANCH });
+    stripHash();
+    return true;
+  }
+
+  /* 앱 시작 시 호출한다.
+   * opts.sync  : 토큰을 저장한 뒤 바로 실행할 동기화 함수 (doSync)
+   * opts.onSaved: 저장 직후 UI 갱신용 콜백
+   * 해시 링크가 없으면 { ok:false, reason:'nohash' } 를 바로 돌려준다. */
+  async function autoConnect(opts) {
+    opts = opts || {};
+    if (!takeHashToken()) return { ok: false, reason: 'nohash' };
+    var out = { ok: true, owner: OWNER, repo: REPO, branch: BRANCH, sync: null };
+    try {
+      if (typeof opts.onSaved === 'function') opts.onSaved();
+    } catch (e) {}
+    if (typeof opts.sync === 'function') {
+      try {
+        out.sync = await opts.sync();
+      } catch (e) {
+        out.sync = { ok: false, message: (e && e.message) || '' };
+      }
+    }
+    return out;
+  }
+
   global.GHSync = {
     KEY: KEY, OWNER: OWNER, REPO: REPO, BRANCH: BRANCH,
     readCfg: readCfg, writeCfg: writeCfg, clearCfg: clearCfg,
     test: test, pull: pull, put: put, putRaw: putRaw, getRaw: getRaw, remove: remove,
-    describe: describe, b64: b64, unb64: unb64, onConfigChange: onConfigChange
+    describe: describe, b64: b64, unb64: unb64, onConfigChange: onConfigChange,
+    hashToken: hashToken, takeHashToken: takeHashToken, autoConnect: autoConnect
   };
 })(window);

@@ -417,7 +417,7 @@
   </div>
 </div>
 
-<script src="sync.js"></script>
+<script src="sync.js?v=2"></script>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2060,7 +2060,18 @@
     });
 
     renderSyncUI();
-    if (GHSync.readCfg()) setTimeout(() => doSync({ silent: true }), 700);
+    /* 대화로 받은 `#sync=토큰` 링크로 들어오면 저장 → 해시 제거 → 바로 동기화 */
+    GHSync.autoConnect({
+      onSaved: () => renderSyncUI(),
+      sync: () => doSync({ silent: true })
+    }).then(r => {
+      if (!r || !r.ok) {
+        if (GHSync.readCfg()) setTimeout(() => doSync({ silent: true }), 700);
+        return;
+      }
+      if (r.sync && r.sync.ok) toast('자동 연결 완료 ✓', 2600);
+      else toast('연결은 저장했어요 · ' + ((r.sync && r.sync.message) || '동기화는 다음에 다시 시도할게요'), 4200);
+    });
 
     setInterval(() => {
       if (document.visibilityState !== 'visible') return;
