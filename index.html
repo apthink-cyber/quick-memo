@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#f6f7f9">
 <title>빠른 메모 · Quick Memo</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="빠른 메모">
 <style>
   :root{
     --bg:#f4f5f7;
@@ -274,7 +280,7 @@
 
 <footer>
   <div>빠른 메모 · Quick Memo — 개인용 메모장</div>
-  <div>오프라인에서도 열려요. 인터넷이 없을 때는 이 페이지를 이미 연 상태에서만 저장소가 동작해요.</div>
+  <div>홈 화면에 추가하면 앱처럼 열려요 · 한 번 열어 두면 오프라인에서도 열립니다</div>
 </footer>
 </div>
 
@@ -1167,6 +1173,13 @@
   });
 
   boot();
+
+  // 홈 화면 앱·오프라인 지원 (서비스 워커)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 })();
 </script>
 </body>
