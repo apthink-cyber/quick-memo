@@ -286,11 +286,25 @@
   }
 
   /* 앱 시작 시 호출한다.
-   * opts.sync  : 토큰을 저장한 뒤 바로 실행할 동기화 함수 (doSync)
-   * opts.onSaved: 저장 직후 UI 갱신용 콜백
-   * 해시 링크가 없으면 { ok:false, reason:'nohash' } 를 바로 돌려준다. */
+   * opts.sync    : 토큰을 저장한 뒤 바로 실행할 동기화 함수 (doSync)
+   * opts.onSaved : 저장 직후 UI 갱신용 콜백
+   * opts.onResult: 연결 처리(저장 + 동기화)가 끝나면 결과를 받는 콜백
+   * 해시 링크가 없으면 { ok:false, reason:'nohash' } 를 바로 돌려준다.
+   * 앱이 이미 열려 있는 상태에서 링크를 누르면(주소만 바뀌고 다시 읽지 않음)
+   * hashchange 로도 같은 처리를 한다. */
+  var hashWatched = false;
+  function watchHash(opts) {
+    if (hashWatched) return;
+    hashWatched = true;
+    window.addEventListener('hashchange', function () {
+      if (!hashToken()) return;
+      autoConnect(opts);
+    });
+  }
+
   async function autoConnect(opts) {
     opts = opts || {};
+    watchHash(opts);
     if (!takeHashToken()) return { ok: false, reason: 'nohash' };
     var out = { ok: true, owner: OWNER, repo: REPO, branch: BRANCH, sync: null };
     try {
@@ -303,6 +317,9 @@
         out.sync = { ok: false, message: (e && e.message) || '' };
       }
     }
+    try {
+      if (typeof opts.onResult === 'function') opts.onResult(out);
+    } catch (e) {}
     return out;
   }
 
