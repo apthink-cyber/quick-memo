@@ -306,6 +306,9 @@
     opts = opts || {};
     watchHash(opts);
     if (!takeHashToken()) return { ok: false, reason: 'nohash' };
+    /* 주소창·히스토리에 토큰이 남지 않도록 한 번 더 지운다 (늘게 덮어쓰이는 경우 대본) */
+    setTimeout(stripHash, 0);
+    setTimeout(stripHash, 400);
     var out = { ok: true, owner: OWNER, repo: REPO, branch: BRANCH, sync: null };
     try {
       if (typeof opts.onSaved === 'function') opts.onSaved();
