@@ -157,14 +157,9 @@
   .memo-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .memo-time{font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .memo-head .grow{flex:1}
-  .badge{border:0;border-radius:999px;padding:3px 9px;font-size:.71rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.5}
+  .badge{border:0;border-radius:999px;padding:3px 9px;font-size:.71rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.5;color:var(--cat-color,#6b7280);background:var(--cat-bg,#eef0f3)}
   .badge .caret{font-size:.6rem;opacity:.6}
-  .cat-work{color:var(--c-work);background:var(--c-work-bg)}
-  .cat-invest{color:var(--c-invest);background:var(--c-invest-bg)}
-  .cat-idea{color:var(--c-idea);background:var(--c-idea-bg)}
-  .cat-todo{color:var(--c-todo);background:var(--c-todo-bg)}
-  .cat-life{color:var(--c-life);background:var(--c-life-bg)}
-  .cat-none{color:var(--c-none);background:var(--c-none-bg)}
+  .filter .dot{width:7px;height:7px;border-radius:50%;background:var(--cat-color,currentColor);flex:0 0 auto}
   .memo-title{margin:0;font-weight:700;font-size:1.02rem;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
   .memo-text{margin:4px 0 0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;color:color-mix(in srgb,var(--text) 88%,var(--muted));font-size:.94rem}
   .memo-text.clamp{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
@@ -195,11 +190,48 @@
   footer{margin-top:40px;color:var(--faint);font-size:.75rem;text-align:center;line-height:1.7}
   footer a{color:var(--muted)}
   /* ---------- category popover ---------- */
-  #catMenu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:6px;z-index:70;display:none;min-width:170px}
+  #catMenu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:6px;z-index:70;display:none;min-width:190px;max-height:min(70vh,440px);overflow:auto;overscroll-behavior:contain}
   #catMenu.open{display:block}
   #catMenu button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--text);font-size:.83rem;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
   #catMenu button:hover{background:var(--card-2)}
   #catMenu .auto{color:var(--muted);font-size:.78rem;border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px;padding-top:9px}
+  #catMenu .mark{width:8px;height:8px;border-radius:50%;background:var(--cat-color,currentColor);flex:0 0 auto}
+  #catMenu .edit-cats{color:var(--muted);font-size:.78rem;border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px;padding-top:9px}
+  .filter-edit{border:1px dashed var(--line-strong);background:transparent;color:var(--muted);box-shadow:none}
+  .filter-edit:hover{color:var(--text);border-color:var(--muted)}
+  /* ---------- category manager ---------- */
+  .modal-mask{position:fixed;inset:0;background:rgba(8,10,14,.5);z-index:85;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .modal-mask.open{display:flex}
+  .cat-modal{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);width:min(580px,100%);max-height:min(88vh,820px);display:flex;flex-direction:column;overflow:hidden}
+  .cat-modal-head{display:flex;align-items:center;gap:10px;padding:15px 18px 12px;border-bottom:1px solid var(--line)}
+  .cat-modal-head h2{margin:0;font-size:1rem;letter-spacing:-.01em}
+  .cat-modal-body{padding:14px 16px 6px;overflow:auto;flex:1;overscroll-behavior:contain}
+  .cat-help{margin:0 0 12px;font-size:.76rem;color:var(--muted);line-height:1.5}
+  .cat-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card-2);margin-bottom:8px}
+  .cat-emoji{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1;flex:0 0 auto}
+  .cat-emoji:hover{border-color:var(--line-strong)}
+  .cat-fields{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .cat-line{display:flex;gap:6px;align-items:center;min-width:0}
+  .cat-name{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:9px;padding:7px 10px;font:inherit;font-size:.86rem;font-weight:600}
+  .cat-kw{width:100%;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:6px 10px;font:inherit;font-size:.78rem}
+  .cat-name:focus,.cat-kw:focus{outline:0;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--text)}
+  .cat-color{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;flex:0 0 auto}
+  .cat-del{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--faint);cursor:pointer;font-size:.8rem;line-height:1;display:grid;place-items:center;padding:0}
+  .cat-del:hover{color:var(--danger);border-color:var(--danger)}
+  .cat-fixed{font-size:.68rem;color:var(--faint);display:grid;place-items:center;width:32px;height:32px}
+  .cat-note{font-size:.7rem;color:var(--faint);line-height:1.4}
+  .cat-add{border:1px dashed var(--line-strong);border-radius:14px;padding:10px;margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
+  .cat-add-head{font-size:.78rem;font-weight:700;color:var(--muted)}
+  .cat-add .cat-name{font-weight:500}
+  .cat-add .save-btn{margin:0;align-self:flex-end;padding:7px 16px;font-size:.83rem;border-radius:10px;box-shadow:none}
+  .cat-modal-foot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--card-2)}
+  .ghost-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line))}
+  @media (max-width:640px){
+    .modal-mask{padding:0;align-items:flex-end}
+    .cat-modal{width:100%;max-height:92vh;border-radius:20px 20px 0 0}
+    .cat-modal-body{padding-bottom:14px}
+    .cat-modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  }
   @media (max-width:640px){
     .wrap{padding:0 14px}
     .app-header .inner{padding:11px 14px}
@@ -268,6 +300,7 @@
 
   <section class="controls" aria-label="필터와 검색">
     <div class="filters" id="filters" role="tablist"></div>
+    <button class="ghost-btn filter-edit" id="catManageBtn" title="카테고리 이름·색·자동 분류 키워드 편집">⚙️ 카테고리 편집</button>
     <div class="search" id="searchWrap">
       <span aria-hidden="true">🔍</span>
       <input id="searchInput" type="search" placeholder="키워드 또는 날짜 검색" aria-label="메모 검색">
@@ -285,6 +318,35 @@
 </div>
 
 <div id="catMenu" role="menu" aria-label="카테고리 선택"></div>
+
+<div class="modal-mask" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+  <div class="cat-modal">
+    <div class="cat-modal-head">
+      <h2 id="catModalTitle">🏷️ 카테고리 편집</h2>
+      <span class="grow"></span>
+      <button class="icon-btn" id="catModalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="cat-modal-body">
+      <p class="cat-help">이름·색·자동 분류 키워드를 바꾸면 필터 탭과 메모 배지에 바로 반영돼요. 바꾼 내용은 이 브라우저에 자동 저장되고, JSON 내보내기에도 함께 담겨요.</p>
+      <div class="cat-add">
+        <div class="cat-add-head">➕ 새 카테고리 추가</div>
+        <div class="cat-line">
+          <button class="cat-emoji" id="newCatEmoji" type="button" title="이모지 바꾸기">🏷️</button>
+          <input class="cat-name" id="newCatName" maxlength="14" placeholder="이름 (예: 독서)" aria-label="새 카테고리 이름">
+          <input type="color" class="cat-color" id="newCatColor" value="#0ea5e9" title="카테고리 색상" aria-label="카테고리 색상">
+        </div>
+        <input class="cat-kw" id="newCatKw" placeholder="자동 분류 키워드 (선택, 쉼표로 구분) 예: 책, 독서, 서평" aria-label="새 카테고리 자동 분류 키워드">
+        <button class="save-btn" id="addCatBtn">추가</button>
+      </div>
+      <div id="catList"></div>
+    </div>
+    <div class="cat-modal-foot">
+      <button class="ghost-btn danger" id="resetCatBtn">↺ 기본 카테고리로 초기화</button>
+      <span class="grow"></span>
+      <button class="ghost-btn" id="catDoneBtn">완료</button>
+    </div>
+  </div>
+</div>
 <div class="lightbox" id="lightbox"><button class="close" id="lightboxClose" aria-label="닫기">✕</button><img id="lightboxImg" alt="첨부 사진 확대"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -387,49 +449,123 @@
   };
 
   /* ============================================================
-   * 2. 자동 카테고리 분류
+   * 2. 카테고리 (편집 가능) + 자동 분류
    * ============================================================ */
-  const CATEGORIES = ['업무', '투자·경제', '아이디어', '일정·할일', '일상·가족', '미분류'];
-  const CAT_CLASS = {
-    '업무': 'cat-work', '투자·경제': 'cat-invest', '아이디어': 'cat-idea',
-    '일정·할일': 'cat-todo', '일상·가족': 'cat-life', '미분류': 'cat-none'
-  };
-  const CAT_EMOJI = { '업무': '💼', '투자·경제': '📈', '아이디어': '💡', '일정·할일': '🗓️', '일상·가족': '🏡', '미분류': '📌' };
+  const CAT_KEY = 'quick-memo:categories';
+  const NONE_ID = 'none';
+  const PALETTE = ['#3b6ef6', '#0e9f6e', '#8b5cf6', '#e08a00', '#e0508a', '#0ea5e9', '#ef4444', '#14b8a6', '#a16207', '#64748b'];
+  const EMOJI_CHOICES = ['🏷️', '💼', '📈', '💡', '🗓️', '🏡', '📚', '🏃', '❤️', '⭐', '🎯', '🛒', '✈️', '🍽️', '🎵', '🩺'];
 
   const KEYWORDS = {
-    '업무': ['업무', '회의', '미팅', '보고', '보고서', '결재', '품의', '발주', '납기', '거래처', '협력사', '계약', '구매', '조달', '회사', '출근', '퇴근', '야근', '프로젝트', '팀장', '부장', '과장', '차장', '임원', '공장', '현장', '검사', '입찰', '견적', '단가', '선박', '호선', '도면', '사양', '납품', '재고', '클레임', '협의', '승인', '결과보고', 'meeting', 'report', 'invoice', '일정공유'],
-    '투자·경제': ['주식', '코인', '비트코인', '이더리움', '알트코인', 'etf', '금리', '환율', '달러', '원화', '매수', '매도', '분할매수', '시황', '채권', '나스닥', '코스피', '코스닥', '배당', '리츠', '원자재', '연준', '인플레이션', '포트폴리오', '레버리지', '청산', '숏', '롱', '업비트', '바이낸스', '시가총액', '증시', '공모주', '청약', '연금', 'irp', 'isa', '금값', '유가', '반도체', 'fomc', 'cpi', 'btc', 'eth'],
-    '아이디어': ['아이디어', '생각', '구상', '기획', '만들어', '만들자', '앱', '서비스 기획', '개선', '자동화', '실험', '프로토타입', '리서치', '번뜩', '기능', '기획안', '컨셉', '브레인스토밍', '시도', '아이디어노트', 'idea'],
-    '일정·할일': ['일정', '약속', '할일', '해야지', '해야', '마감', '데드라인', '예약', '방문', '병원', '치과', '오전', '오후', '내일', '모레', '다음주', '이번주', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일', '생일', '제사', '결혼식', '여행', '출장', '마감일', '챙기', '신청', '접수', '리마인드', '알림', 'todo', 'to-do', 'schedule', 'deadline'],
-    '일상·가족': ['가족', '아내', '와이프', '딸', '아들', '소미', '엄마', '아빠', '어머니', '아버지', '장모', '장인', '아이', '유치원', '학교', '숙제', '저녁', '점심', '아침', '밥', '장보기', '운동', '수영', '골프', '산책', '기분', '피곤', '잠', '영화', '커피', '맛집', '청소', '빨래', '주말', '휴가', '다이어트'],
+    work: ['업무', '회의', '미팅', '보고', '보고서', '결재', '품의', '발주', '납기', '거래처', '협력사', '계약', '구매', '조달', '회사', '출근', '퇴근', '야근', '프로젝트', '팀장', '부장', '과장', '차장', '임원', '공장', '현장', '검사', '입찰', '견적', '단가', '선박', '호선', '도면', '사양', '납품', '재고', '클레임', '협의', '승인', '결과보고', 'meeting', 'report', 'invoice', '일정공유'],
+    invest: ['주식', '코인', '비트코인', '이더리움', '알트코인', 'etf', '금리', '환율', '달러', '원화', '매수', '매도', '분할매수', '시황', '채권', '나스닥', '코스피', '코스닥', '배당', '리츠', '원자재', '연준', '인플레이션', '포트폴리오', '레버리지', '청산', '숏', '롱', '업비트', '바이낸스', '시가총액', '증시', '공모주', '청약', '연금', 'irp', 'isa', '금값', '유가', '반도체', 'fomc', 'cpi', 'btc', 'eth'],
+    idea: ['아이디어', '생각', '구상', '기획', '만들어', '만들자', '앱', '서비스 기획', '개선', '자동화', '실험', '프로토타입', '리서치', '번뜩', '기능', '기획안', '컨셉', '브레인스토밍', '시도', '아이디어노트', 'idea'],
+    todo: ['일정', '약속', '할일', '해야지', '해야', '마감', '데드라인', '예약', '방문', '병원', '치과', '오전', '오후', '내일', '모레', '다음주', '이번주', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일', '생일', '제사', '결혼식', '여행', '출장', '마감일', '챙기', '신청', '접수', '리마인드', '알림', 'todo', 'to-do', 'schedule', 'deadline'],
+    life: ['가족', '아내', '와이프', '딸', '아들', '소미', '엄마', '아빠', '어머니', '아버지', '장모', '장인', '아이', '유치원', '학교', '숙제', '저녁', '점심', '아침', '밥', '장보기', '운동', '수영', '골프', '산책', '기분', '피곤', '잠', '영화', '커피', '맛집', '청소', '빨래', '주말', '휴가', '다이어트'],
   };
+
+  const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const cleanKw = s => (Array.isArray(s) ? s.join(',') : String(s || ''))
+    .split(',').map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 120);
+  const cleanColor = (c, fallback) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : fallback);
+  const newCatId = () => 'cat-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function defaultCategories() {
+    return [
+      { id: 'work', name: '업무', emoji: '💼', color: '#3b6ef6', keywords: KEYWORDS.work.slice() },
+      { id: 'invest', name: '투자·경제', emoji: '📈', color: '#0e9f6e', keywords: KEYWORDS.invest.slice() },
+      { id: 'idea', name: '아이디어', emoji: '💡', color: '#8b5cf6', keywords: KEYWORDS.idea.slice() },
+      { id: 'todo', name: '일정·할일', emoji: '🗓️', color: '#e08a00', keywords: KEYWORDS.todo.slice() },
+      { id: 'life', name: '일상·가족', emoji: '🏡', color: '#e0508a', keywords: KEYWORDS.life.slice() },
+      { id: NONE_ID, name: '미분류', emoji: '📌', color: '#6b7280', keywords: [], fixed: true },
+    ];
+  }
+
+  function loadCategories() {
+    try {
+      const raw = localStorage.getItem(CAT_KEY);
+      if (!raw) return defaultCategories();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || !arr.length) return defaultCategories();
+      const list = [];
+      const seen = new Set();
+      for (const c of arr) {
+        if (!c || typeof c !== 'object') continue;
+        const id = (typeof c.id === 'string' && c.id) ? c.id : newCatId();
+        if (id === NONE_ID || seen.has(id)) continue;
+        seen.add(id);
+        list.push({
+          id,
+          name: cleanName(c.name) || '카테고리',
+          emoji: String(c.emoji || '🏷️').slice(0, 4),
+          color: cleanColor(c.color, PALETTE[list.length % PALETTE.length]),
+          keywords: cleanKw(c.keywords),
+        });
+      }
+      const noneRaw = arr.find(c => c && c.id === NONE_ID) || {};
+      list.push({
+        id: NONE_ID, name: cleanName(noneRaw.name) || '미분류',
+        emoji: String(noneRaw.emoji || '📌').slice(0, 4),
+        color: cleanColor(noneRaw.color, '#6b7280'), keywords: [], fixed: true
+      });
+      return list;
+    } catch (e) {
+      return defaultCategories();
+    }
+  }
+
+  let categories = loadCategories();
+
+  function saveCategories() {
+    try { localStorage.setItem(CAT_KEY, JSON.stringify(categories)); } catch (e) {}
+  }
+
+  const noneCategory = () => categories.find(c => c.id === NONE_ID) || defaultCategories().pop();
+  const catById = id => categories.find(c => c.id === id) || noneCategory();
+  const catStyle = c => `--cat-color:${c.color};--cat-bg:color-mix(in srgb, ${c.color} 15%, transparent)`;
+  const catHasId = id => categories.some(c => c.id === id);
 
   function classify(text) {
     const t = (text || '').toLowerCase();
-    if (!t.trim()) return '미분류';
-    let best = { cat: '미분류', score: 0 };
-    for (const cat of Object.keys(KEYWORDS)) {
+    if (!t.trim()) return NONE_ID;
+    let best = { id: NONE_ID, score: 0 };
+    for (const c of categories) {
+      if (c.id === NONE_ID || !c.keywords.length) continue;
       let score = 0;
-      for (const kw of KEYWORDS[cat]) {
+      for (const kw of c.keywords) {
         let idx = 0, hits = 0;
         while ((idx = t.indexOf(kw, idx)) !== -1) { hits++; idx += kw.length; }
         if (hits) score += hits * (kw.length >= 3 ? 2 : 1.3);
       }
-      if (score > best.score) best = { cat, score };
+      if (score > best.score) best = { id: c.id, score };
     }
-    return best.score > 0 ? best.cat : '미분류';
+    return best.score > 0 ? best.id : NONE_ID;
+  }
+
+  // 예전 메모(카테고리 이름만 저장) → 카테고리 id로 이전
+  async function migrateMemoCategories() {
+    let changed = false;
+    for (const m of memos) {
+      if (m.categoryId && catHasId(m.categoryId)) { m.category = catById(m.categoryId).name; continue; }
+      const byName = m.category ? categories.find(c => c.name === m.category) : null;
+      m.categoryId = byName ? byName.id : NONE_ID;
+      m.category = catById(m.categoryId).name;
+      changed = true;
+      try { await dbApi.putMemo(m); } catch (e) {}
+    }
+    return changed;
   }
 
   /* ============================================================
    * 3. 상태
    * ============================================================ */
   let memos = [];
-  let currentFilter = '전체';
+  let currentFilter = 'all';
   let query = '';
   const mediaUrl = new Map();      // mediaId -> objectURL
   const mediaMeta = new Map();     // mediaId -> {type, mime, name}
   let pending = [];                // 저장 전 첨부: {tmpId, type, blob, mime, name, width, height, url}
-  let composerCategory = null;     // 수동 지정 카테고리
+  let composerCatId = null;        // 수동 지정 카테고리 id
   let expanded = new Set();        // '더 보기' 펼친 메모
   let renderToken = 0;
 
@@ -458,7 +594,7 @@
    * 5. 렌더링
    * ============================================================ */
   function matchesFilter(m) {
-    if (currentFilter !== '전체' && m.category !== currentFilter) return false;
+    if (currentFilter !== 'all' && m.categoryId !== currentFilter) return false;
     if (!query.trim()) return true;
     const q = query.trim();
     const d = new Date(m.createdAt);
@@ -476,7 +612,7 @@
       const [mo, da] = compact.split('-');
       return dk === `${d.getFullYear()}-${pad2(+mo)}-${pad2(+da)}`;
     }
-    const hay = `${m.text} ${m.category} ${fmtDateTime(d)} ${fmtDay(d)}`.toLowerCase();
+    const hay = `${m.text} ${catById(m.categoryId).name} ${fmtDateTime(d)} ${fmtDay(d)}`.toLowerCase();
     return hay.includes(q.toLowerCase());
   }
 
@@ -487,13 +623,13 @@
   }
 
   function renderFilters() {
-    const counts = { '전체': memos.length };
-    CATEGORIES.forEach(c => { counts[c] = 0; });
-    memos.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
+    const counts = { all: memos.length };
+    memos.forEach(m => { counts[m.categoryId] = (counts[m.categoryId] || 0) + 1; });
     const box = $('#filters');
-    box.innerHTML = ['전체', ...CATEGORIES].map(c => `
-      <button class="filter ${currentFilter === c ? 'active' : ''}" data-filter="${escapeHtml(c)}" role="tab" aria-selected="${currentFilter === c}">
-        ${c === '전체' ? '전체' : CAT_EMOJI[c] + ' ' + escapeHtml(c)} <span class="n">${counts[c] || 0}</span>
+    box.innerHTML = [{ id: 'all', name: '전체' }, ...categories].map(c => `
+      <button class="filter ${currentFilter === c.id ? 'active' : ''}" data-filter="${escapeHtml(c.id)}" role="tab" aria-selected="${currentFilter === c.id}"
+        ${c.id === 'all' ? '' : `style="${catStyle(c)}"`}>
+        ${c.id === 'all' ? '전체' : `<span class="dot"></span>${c.emoji} ${escapeHtml(c.name)}`} <span class="n">${counts[c.id] || 0}</span>
       </button>`).join('');
   }
 
@@ -504,14 +640,14 @@
     const rest = lines.slice(1).join('\n');
     const isLong = rest.split('\n').length > 8 || rest.length > 420;
     const open = expanded.has(m.id);
-    const cat = m.category;
+    const cat = catById(m.categoryId);
     return `
       <article class="memo" data-id="${m.id}">
         <div class="memo-head">
           <time class="memo-time" datetime="${m.createdAt}">${fmtDateTime(d)}</time>
           <span class="grow"></span>
-          <button class="badge ${CAT_CLASS[cat] || 'cat-none'}" data-act="cat" data-id="${m.id}" title="카테고리 바꾸기">
-            ${CAT_EMOJI[cat] || '📌'} ${escapeHtml(cat)} <span class="caret">▾</span>
+          <button class="badge" style="${catStyle(cat)}" data-act="cat" data-id="${m.id}" title="카테고리 바꾸기">
+            ${cat.emoji} ${escapeHtml(cat.name)} <span class="caret">▾</span>
           </button>
         </div>
         ${first ? `<p class="memo-title">${escapeHtml(first)}</p>` : ''}
@@ -615,10 +751,10 @@
 
   function refreshCatPreview() {
     const auto = classify(editor.value);
-    const shown = composerCategory || auto;
+    const cat = catById(composerCatId || auto);
     const el = $('#catPreview');
-    el.textContent = composerCategory ? `직접 지정 · ${shown}` : `자동 분류 · ${shown}`;
-    el.classList.toggle('manual', !!composerCategory);
+    el.textContent = composerCatId ? `직접 지정 · ${cat.emoji} ${cat.name}` : `자동 분류 · ${cat.emoji} ${cat.name}`;
+    el.classList.toggle('manual', !!composerCatId);
   }
 
   function renderAttachStrip() {
@@ -720,13 +856,15 @@
     const text = editor.value.trim();
     if (!text && !pending.length) { editor.focus(); toast('내용을 입력하거나 사진·음성을 첨부해 주세요'); return; }
     const now = new Date();
+    const catId = composerCatId && catHasId(composerCatId) ? composerCatId : classify(text);
     const memo = {
       id: uid(),
       text,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      category: composerCategory || classify(text),
-      categoryManual: !!composerCategory,
+      categoryId: catId,
+      category: catById(catId).name,
+      categoryManual: !!composerCatId,
       mediaIds: [],
     };
     try {
@@ -748,18 +886,19 @@
     // 초기화
     for (const p of pending) if (p.url) URL.revokeObjectURL(p.url);
     pending = [];
-    composerCategory = null;
+    composerCatId = null;
     editor.value = '';
     localStorage.removeItem('quick-memo:draft');
     renderAttachStrip();
     refreshCatPreview();
     editor.focus();
-    if (currentFilter !== '전체' && memo.category !== currentFilter) currentFilter = '전체';
+    if (currentFilter !== 'all' && memo.categoryId !== currentFilter) currentFilter = 'all';
     query = '';
     $('#searchInput').value = '';
     $('#searchWrap').classList.remove('has');
     await render();
-    toast('저장했어요 · ' + CAT_EMOJI[memo.category] + ' ' + memo.category);
+    const savedCat = catById(memo.categoryId);
+    toast('저장했어요 · ' + savedCat.emoji + ' ' + savedCat.name);
   }
 
   $('#saveBtn').addEventListener('click', saveMemo);
@@ -899,12 +1038,18 @@
   function openCatMenu(anchor, target) {
     const menu = $('#catMenu');
     catMenuTarget = target;
-    menu.innerHTML = CATEGORIES.map(c => `
-      <button data-cat="${escapeHtml(c)}">${CAT_EMOJI[c]} ${escapeHtml(c)}</button>`).join('')
+    const curId = target.kind === 'memo'
+      ? (memos.find(m => m.id === target.id) || {}).categoryId
+      : composerCatId;
+    menu.innerHTML = categories.map(c => `
+      <button data-cat="${escapeHtml(c.id)}" style="${catStyle(c)}">
+        <span class="mark"></span>${c.emoji} ${escapeHtml(c.name)}${c.id === curId ? ' <span style="margin-left:auto;color:var(--accent)">✓</span>' : ''}
+      </button>`).join('')
       + (target.kind === 'memo' && memos.find(m => m.id === target.id && m.categoryManual)
         ? `<button class="auto" data-cat-auto="1">↺ 자동 분류로 되돌리기</button>` : '')
-      + (target.kind === 'composer' && composerCategory
-        ? `<button class="auto" data-cat-auto="1">↺ 자동 분류로 되돌리기</button>` : '');
+      + (target.kind === 'composer' && composerCatId
+        ? `<button class="auto" data-cat-auto="1">↺ 자동 분류로 되돌리기</button>` : '')
+      + `<button class="edit-cats" data-cat-edit="1">⚙️ 카테고리 편집…</button>`;
     const r = anchor.getBoundingClientRect();
     menu.classList.add('open');
     const mw = menu.offsetWidth, mh = menu.offsetHeight;
@@ -920,18 +1065,20 @@
     const btn = e.target.closest('button');
     if (!btn || !catMenuTarget) return;
     const t = catMenuTarget;
+    if (btn.dataset.catEdit) { closeCatMenu(); openCatModal(); return; }
     if (btn.dataset.catAuto) {
-      if (t.kind === 'composer') { composerCategory = null; refreshCatPreview(); }
+      if (t.kind === 'composer') { composerCatId = null; refreshCatPreview(); }
       else {
         const m = memos.find(x => x.id === t.id);
-        if (m) { m.category = classify(m.text); m.categoryManual = false; await dbApi.putMemo(m); await render(); }
+        if (m) { m.categoryId = classify(m.text); m.category = catById(m.categoryId).name; m.categoryManual = false; await dbApi.putMemo(m); await render(); }
       }
     } else if (btn.dataset.cat) {
-      const cat = btn.dataset.cat;
-      if (t.kind === 'composer') { composerCategory = cat; refreshCatPreview(); }
+      const catId = btn.dataset.cat;
+      if (!catHasId(catId)) { closeCatMenu(); return; }
+      if (t.kind === 'composer') { composerCatId = catId; refreshCatPreview(); }
       else {
         const m = memos.find(x => x.id === t.id);
-        if (m) { m.category = cat; m.categoryManual = true; await dbApi.putMemo(m); await render(); }
+        if (m) { m.categoryId = catId; m.category = catById(catId).name; m.categoryManual = true; await dbApi.putMemo(m); await render(); }
       }
     }
     closeCatMenu();
@@ -944,6 +1091,193 @@
   $('#catPreview').addEventListener('click', () => {
     openCatMenu($('#catPreview'), { kind: 'composer' });
   });
+
+  /* ============================================================
+   * 8-2. 카테고리 관리 (이름·색·키워드 편집, 추가·삭제)
+   * ============================================================ */
+  let catDraftEmoji = '🏷️';
+  let catApplyTimer = null;
+
+  function catRowsHtml() {
+    return categories.map(c => `
+      <div class="cat-row" data-cat-row="${escapeHtml(c.id)}">
+        <button class="cat-emoji" type="button" data-cat-act="emoji" title="누를 때마다 이모지가 바뀌어요">${c.emoji}</button>
+        <div class="cat-fields">
+          <div class="cat-line">
+            <input class="cat-name" data-cat-act="name" maxlength="14" value="${escapeHtml(c.name)}" aria-label="카테고리 이름">
+            <input type="color" class="cat-color" data-cat-act="color" value="${c.color}" title="색상" aria-label="카테고리 색상">
+          </div>
+          ${c.fixed
+            ? `<span class="cat-note">📌 기본 분류 · 삭제할 수 없어요</span>`
+            : `<input class="cat-kw" data-cat-act="kw" placeholder="자동 분류 키워드 (쉼표로 구분)" value="${escapeHtml(c.keywords.join(', '))}" aria-label="자동 분류 키워드">`}
+        </div>
+        ${c.fixed
+          ? `<span class="cat-fixed" title="삭제할 수 없는 기본 카테고리">🔒</span>`
+          : `<button class="cat-del" type="button" data-cat-act="del" title="이 카테고리 삭제">✕</button>`}
+      </div>`).join('');
+  }
+
+  function renderCatModal() {
+    $('#catList').innerHTML = catRowsHtml();
+    $('#newCatEmoji').textContent = catDraftEmoji;
+  }
+
+  const catRowById = id => categories.find(c => c.id === id);
+
+  function scheduleCatApply() {
+    saveCategories();
+    clearTimeout(catApplyTimer);
+    catApplyTimer = setTimeout(async () => {
+      refreshCatPreview();
+      if (currentFilter !== 'all' && !catHasId(currentFilter)) currentFilter = 'all';
+      await render();
+    }, 220);
+  }
+
+  $('#catList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-cat-act]');
+    if (!btn) return;
+    const row = btn.closest('[data-cat-row]');
+    const cat = row && catRowById(row.dataset.catRow);
+    if (!cat) return;
+    if (btn.dataset.catAct === 'emoji') {
+      const i = EMOJI_CHOICES.indexOf(cat.emoji);
+      cat.emoji = EMOJI_CHOICES[(i + 1) % EMOJI_CHOICES.length];
+      btn.textContent = cat.emoji;
+      scheduleCatApply();
+    } else if (btn.dataset.catAct === 'del') {
+      await deleteCategory(cat);
+    }
+  });
+
+  $('#catList').addEventListener('input', e => {
+    const el = e.target.closest('[data-cat-act]');
+    if (!el) return;
+    const row = el.closest('[data-cat-row]');
+    const cat = row && catRowById(row.dataset.catRow);
+    if (!cat) return;
+    if (el.dataset.catAct === 'name') {
+      cat.name = el.value.slice(0, 14);
+      scheduleCatApply();
+    } else if (el.dataset.catAct === 'color') {
+      cat.color = cleanColor(el.value, cat.color);
+      scheduleCatApply();
+    } else if (el.dataset.catAct === 'kw') {
+      cat.keywords = cleanKw(el.value);
+      saveCategories();
+    }
+  });
+
+  // 이름 입력을 마칠 때 공백 정리·중복 확인
+  $('#catList').addEventListener('change', e => {
+    const el = e.target.closest('[data-cat-act="name"]');
+    if (!el) return;
+    const row = el.closest('[data-cat-row]');
+    const cat = row && catRowById(row.dataset.catRow);
+    if (!cat) return;
+    const cleaned = cleanName(el.value);
+    if (!cleaned) { el.value = cat.name; toast('카테고리 이름은 비워 둘 수 없어요'); return; }
+    if (categories.some(c => c.id !== cat.id && c.name === cleaned)) {
+      el.value = cat.name;
+      toast('같은 이름의 카테고리가 이미 있어요');
+      return;
+    }
+    cat.name = cleaned;
+    el.value = cleaned;
+    saveCategories();
+    refreshCatPreview();
+    render();
+  });
+
+  async function deleteCategory(cat) {
+    if (cat.fixed) { toast('기본 분류(미분류)는 삭제할 수 없어요'); return; }
+    const affected = memos.filter(m => m.categoryId === cat.id);
+    const noneName = noneCategory().name;
+    const msg = affected.length
+      ? `'${cat.name}' 카테고리를 삭제할까요?\n\n이 카테고리의 메모 ${affected.length}개는 '${noneName}'로 옮겨요.`
+      : `'${cat.name}' 카테고리를 삭제할까요?`;
+    if (!confirm(msg)) return;
+    for (const m of affected) {
+      m.categoryId = NONE_ID;
+      m.category = noneName;
+      try { await dbApi.putMemo(m); } catch (e) {}
+    }
+    categories = categories.filter(c => c.id !== cat.id);
+    saveCategories();
+    renderCatModal();
+    refreshCatPreview();
+    if (currentFilter === cat.id) currentFilter = 'all';
+    await render();
+    toast(affected.length ? `삭제했어요 · 메모 ${affected.length}개를 ${noneName}로 옮겼어요` : '카테고리를 삭제했어요');
+  }
+
+  $('#newCatEmoji').addEventListener('click', () => {
+    const i = EMOJI_CHOICES.indexOf(catDraftEmoji);
+    catDraftEmoji = EMOJI_CHOICES[(i + 1) % EMOJI_CHOICES.length];
+    $('#newCatEmoji').textContent = catDraftEmoji;
+  });
+
+  function addCategory() {
+    const name = cleanName($('#newCatName').value);
+    if (!name) { toast('새 카테고리 이름을 입력해 주세요'); $('#newCatName').focus(); return; }
+    if (categories.some(c => c.name === name)) { toast('같은 이름의 카테고리가 이미 있어요'); return; }
+    if (categories.length > 30) { toast('카테고리는 30개까지 만들 수 있어요'); return; }
+    const cat = {
+      id: newCatId(),
+      name,
+      emoji: catDraftEmoji,
+      color: cleanColor($('#newCatColor').value, PALETTE[categories.length % PALETTE.length]),
+      keywords: cleanKw($('#newCatKw').value),
+    };
+    categories = [...categories.filter(c => c.id !== NONE_ID), cat, noneCategory()];
+    saveCategories();
+    $('#newCatName').value = '';
+    $('#newCatKw').value = '';
+    $('#newCatColor').value = PALETTE[categories.length % PALETTE.length];
+    catDraftEmoji = '🏷️';
+    renderCatModal();
+    refreshCatPreview();
+    render();
+    toast(`'${cat.emoji} ${cat.name}' 카테고리를 추가했어요`);
+  }
+  $('#addCatBtn').addEventListener('click', addCategory);
+  ['#newCatName', '#newCatKw'].forEach(sel => $(sel).addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addCategory(); }
+  }));
+
+  $('#resetCatBtn').addEventListener('click', async () => {
+    if (!confirm('카테고리를 기본값(업무 · 투자·경제 · 아이디어 · 일정·할일 · 일상·가족 · 미분류)으로 되돌릴까요?\n추가한 카테고리에 있던 메모는 미분류로 옮겨져요.')) return;
+    categories = defaultCategories();
+    saveCategories();
+    let moved = 0;
+    for (const m of memos) {
+      if (!catHasId(m.categoryId)) { m.categoryId = NONE_ID; moved++; }
+      m.category = catById(m.categoryId).name;
+      try { await dbApi.putMemo(m); } catch (e) {}
+    }
+    if (currentFilter !== 'all' && !catHasId(currentFilter)) currentFilter = 'all';
+    if (composerCatId && !catHasId(composerCatId)) composerCatId = null;
+    renderCatModal();
+    refreshCatPreview();
+    await render();
+    toast('기본 카테고리로 초기화했어요' + (moved ? ` · 메모 ${moved}개는 미분류로` : ''));
+  });
+
+  function openCatModal() {
+    renderCatModal();
+    $('#catModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCatModal() {
+    if (!$('#catModal').classList.contains('open')) return;
+    $('#catModal').classList.remove('open');
+    document.body.style.overflow = '';
+    saveCategories();
+  }
+  $('#catManageBtn').addEventListener('click', openCatModal);
+  $('#catModalClose').addEventListener('click', closeCatModal);
+  $('#catDoneBtn').addEventListener('click', closeCatModal);
+  $('#catModal').addEventListener('click', e => { if (e.target.id === 'catModal') closeCatModal(); });
 
   /* ============================================================
    * 9. 타임라인 이벤트
@@ -984,7 +1318,7 @@
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); }
+    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); closeCatModal(); }
   });
 
   /* ============================================================
@@ -1049,8 +1383,12 @@
     toast(includeMedia ? '사진·음성까지 모으는 중…' : '내보내는 중…', 4000);
     try {
       const out = {
-        app: 'quick-memo', version: 1, exportedAt: new Date().toISOString(),
-        memos: memos.map(m => ({ ...m })),
+        app: 'quick-memo', version: 2, exportedAt: new Date().toISOString(),
+        categories: categories.map(c => ({
+          id: c.id, name: c.name, emoji: c.emoji, color: c.color,
+          keywords: c.keywords.slice(), fixed: !!c.fixed
+        })),
+        memos: memos.map(m => ({ ...m, category: catById(m.categoryId).name })),
         media: []
       };
       for (const m of memos) {
@@ -1087,6 +1425,41 @@
     exportData(b.dataset.export === 'full');
   });
 
+  function resolveImportedCat(raw, fileCats) {
+    const rawId = typeof raw.categoryId === 'string' ? raw.categoryId : null;
+    if (rawId && catHasId(rawId)) return rawId;
+    const fileCat = rawId ? fileCats.get(rawId) : null;
+    const name = fileCat ? cleanName(fileCat.name) : String(raw.category || '');
+    const byName = name ? categories.find(c => c.name === name) : null;
+    if (byName) return byName.id;
+    return classify(raw.text || '');
+  }
+
+  // 가져온 파일의 카테고리 설정을 합치기 (이 기기에서 손대지 않은 기본 이름만 파일 값으로 교체)
+  function mergeCategories(incoming) {    if (!Array.isArray(incoming) || !incoming.length) return;
+    const defaults = new Map(defaultCategories().map(c => [c.id, c]));
+    for (const raw of incoming) {
+      if (!raw || typeof raw !== 'object' || raw.id === NONE_ID) continue;
+      const name = cleanName(raw.name);
+      if (!name) continue;
+      const kw = cleanKw(raw.keywords);
+      const color = cleanColor(raw.color, PALETTE[categories.length % PALETTE.length]);
+      const emoji = String(raw.emoji || '🏷️').slice(0, 4);
+      const byId = categories.find(c => c.id === raw.id);
+      if (byId) {
+        const def = defaults.get(byId.id);
+        if (def && def.name === byId.name && byId.name !== name) {
+          byId.name = name; byId.emoji = emoji; byId.color = color;
+          if (kw.length) byId.keywords = kw;
+        }
+        continue;
+      }
+      if (categories.some(c => c.name === name)) continue;
+      categories = [...categories.filter(c => c.id !== NONE_ID), { id: raw.id || newCatId(), name, emoji, color, keywords: kw }, noneCategory()];
+    }
+    saveCategories();
+  }
+
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
@@ -1096,6 +1469,9 @@
       const text = await file.text();
       const data = JSON.parse(text);
       if (!data || !Array.isArray(data.memos)) throw new Error('빠른 메모 백업 파일이 아니에요');
+      const fileCats = new Map((Array.isArray(data.categories) ? data.categories : [])
+        .filter(c => c && typeof c.id === 'string').map(c => [c.id, c]));
+      mergeCategories(data.categories);
       const existing = new Set(memos.map(m => m.id));
       let addedMemos = 0, addedMedia = 0, skipped = 0;
       const mediaById = new Map((data.media || []).map(x => [x.id, x]));
@@ -1107,10 +1483,11 @@
           text: typeof raw.text === 'string' ? raw.text : '',
           createdAt: raw.createdAt,
           updatedAt: raw.updatedAt || raw.createdAt,
-          category: CATEGORIES.includes(raw.category) ? raw.category : classify(raw.text || ''),
+          categoryId: resolveImportedCat(raw, fileCats),
           categoryManual: !!raw.categoryManual,
           mediaIds: Array.isArray(raw.mediaIds) ? raw.mediaIds.slice() : []
         };
+        memo.category = catById(memo.categoryId).name;
         for (const mid of memo.mediaIds) {
           const src = mediaById.get(mid);
           if (!src || !src.data) continue;
@@ -1157,6 +1534,7 @@
       memos = [];
       toast('저장소를 열지 못했어요. 시크릿 모드에서는 저장이 안 될 수 있어요.', 4000);
     }
+    try { await migrateMemoCategories(); } catch (e) {}
     const draft = localStorage.getItem('quick-memo:draft');
     if (draft) {
       editor.value = draft;
@@ -1170,6 +1548,7 @@
   // 다른 탭에서 저장하면 새로고침
   window.addEventListener('storage', e => {
     if (e.key === 'quick-memo:sync') dbApi.allMemos().then(list => { memos = list; render(); });
+    if (e.key === CAT_KEY) { categories = loadCategories(); refreshCatPreview(); render(); }
   });
 
   boot();
