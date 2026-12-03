@@ -246,6 +246,29 @@
     .controls{gap:8px}
     .search{min-width:100%}
   }
+  /* ---------- GitHub 동기화 ---------- */
+  .ghost-btn.sync-on{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  .ghost-btn.sync-err{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--danger)}
+  .ghost-btn.sync-busy{opacity:.75}
+  .sync-info{margin:0 0 12px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:.78rem;line-height:1.55;color:var(--muted)}
+  .sync-info.ok{color:#0e9f6e;border-color:color-mix(in srgb,#0e9f6e 30%,var(--line))}
+  :root[data-theme="dark"] .sync-info.ok{color:#4fd1a5}
+  .sync-info.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line))}
+  .tok-row{display:flex;gap:6px}
+  .tok-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:9px;padding:8px 10px;font:inherit;font-size:.84rem}
+  .tok-row input:focus{outline:0;border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .sync-msg{margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--card2,#f6f7f9);background:var(--card-2);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:break-word}
+  .sync-msg.ok{color:#0e9f6e;background:color-mix(in srgb,#0e9f6e 10%,transparent)}
+  .sync-msg.err{color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,transparent)}
+  .sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .sync-actions .save-btn{margin:0;box-shadow:none;padding:8px 14px;font-size:.83rem}
+  .sync-actions .ghost-btn{padding:8px 12px;font-size:.8rem;box-shadow:none}
+  .sync-guide{margin-top:14px;font-size:.8rem;color:var(--muted);line-height:1.7}
+  .sync-guide summary{cursor:pointer;font-weight:700;color:var(--accent)}
+  .sync-guide ol{margin:8px 0 0;padding-left:18px}
+  .sync-guide code{font-size:.76rem;background:var(--card-2);padding:1px 5px;border-radius:5px}
+  .sync-guide a{color:var(--accent)}
+  .sync-foot-note{font-size:.74rem;color:var(--faint);margin:0}
 </style>
 </head>
 <body>
@@ -261,6 +284,7 @@
     <div class="grow"></div>
     <div class="header-actions">
       <button class="icon-btn" id="themeBtn" title="다크/라이트 모드" aria-label="다크/라이트 모드 전환">🌙</button>
+      <button class="ghost-btn" id="syncBtn" title="GitHub 동기화">☁️ <span class="label" id="syncLabel">동기화</span></button>
       <div class="menu-wrap">
         <button class="ghost-btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">⬇️ <span class="label">내보내기</span></button>
         <div class="menu" id="exportMenu">
@@ -293,7 +317,7 @@
       <button class="save-btn" id="saveBtn">저장</button>
     </div>
     <div class="composer-foot">
-      <span>💾 메모는 이 브라우저(IndexedDB)에만 저장돼요 · 다른 기기와는 JSON 내보내기/가져오기</span>
+      <span>💾 메모는 이 브라우저(IndexedDB)에 저장되고, 동기화를 켜면 GitHub 비공개 저장소에도 보관돼요</span>
       <span>🔒 사내 기밀·개인정보는 넣지 마세요</span>
     </div>
   </section>
@@ -348,6 +372,52 @@
   </div>
 </div>
 <div class="lightbox" id="lightbox"><button class="close" id="lightboxClose" aria-label="닫기">✕</button><img id="lightboxImg" alt="첨부 사진 확대"></div>
+
+<div class="modal-mask" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <div class="cat-modal">
+    <form id="syncForm" style="display:contents">
+    <div class="cat-modal-head">
+      <h2 id="syncModalTitle">☁️ GitHub 동기화</h2>
+      <span class="grow"></span>
+      <button class="icon-btn" id="syncClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="cat-modal-body">
+      <p class="sync-info" id="syncInfo">설정 필요</p>
+      <div style="margin-bottom:10px">
+        <label for="syncToken" style="font-size:.78rem;font-weight:600;color:var(--muted);display:block;margin-bottom:5px">GitHub 토큰 (Fine-grained)</label>
+        <div class="tok-row">
+          <input id="syncToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+          <button class="ghost-btn" type="button" id="syncShow">보기</button>
+        </div>
+      </div>
+      <p class="cat-help" style="margin:0">저장소 <b id="syncRepoName">apthink-cyber/my-sync-data</b> (비공개) · 토큰은 이 브라우저에만 저장되고 api.github.com 외에는 전송되지 않아요. 프롬프트 북 앱과 같은 설정을 쓰기 때문에 한 곳에서만 넣으면 둘 다 연결돼요.</p>
+      <div class="sync-msg" id="syncMsg" hidden></div>
+      <div class="sync-actions">
+        <button class="save-btn" type="submit" id="syncSaveBtn">연결 저장</button>
+        <button class="ghost-btn" type="button" id="syncTestBtn">연결 테스트</button>
+        <button class="ghost-btn" type="button" id="syncNowBtn">지금 동기화</button>
+        <button class="ghost-btn danger" type="button" id="syncOffBtn">연결 해제</button>
+      </div>
+      <details class="sync-guide">
+        <summary>토큰 발급 3단계 (약 1분)</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">새 Fine-grained 토큰 만들기</a>를 엽니다.</li>
+          <li><b>Repository access</b> → <code>Only select repositories</code> → <code>apthink-cyber/my-sync-data</code> 하나만 선택.</li>
+          <li><b>Permissions</b> → <b>Repository permissions</b> → <code>Contents: Read and write</code> 로 바꾸고 <b>Generate token</b> → 나온 <code>github_pat_…</code> 값을 위 칸에 붙여넣기.</li>
+        </ol>
+        <p class="sync-foot-note" style="margin-top:8px">토큰은 이 저장소 하나에만 쓸 수 있게 만들면 안전해요.</p>
+      </details>
+    </div>
+    <div class="cat-modal-foot">
+      <span class="sync-foot-note">PC·폰에서 각각 한 번씩 넣으면 됩니다.</span>
+      <span class="grow"></span>
+      <button class="ghost-btn" type="button" id="syncFootClose">닫기</button>
+    </div>
+    </form>
+  </div>
+</div>
+
+<script src="sync.js"></script>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -516,8 +586,32 @@
 
   let categories = loadCategories();
 
-  function saveCategories() {
+  const CAT_TIME_KEY = 'quick-memo:categories-updated';
+  const DEL_KEY = 'quick-memo:deleted';
+  const DEAD_MEDIA_KEY = 'quick-memo:dead-media';
+  let catsUpdatedAt = (function () { try { return localStorage.getItem(CAT_TIME_KEY) || ''; } catch (e) { return ''; } })();
+  let deletedMap = (function () {
+    try {
+      const o = JSON.parse(localStorage.getItem(DEL_KEY) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  })();
+  let deadMedia = (function () {
+    try {
+      const o = JSON.parse(localStorage.getItem(DEAD_MEDIA_KEY) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  })();
+  function saveDeleted() { try { localStorage.setItem(DEL_KEY, JSON.stringify(deletedMap)); } catch (e) {} }
+  function saveDeadMedia() { try { localStorage.setItem(DEAD_MEDIA_KEY, JSON.stringify(deadMedia)); } catch (e) {} }
+
+  function saveCategories(bump = true) {
     try { localStorage.setItem(CAT_KEY, JSON.stringify(categories)); } catch (e) {}
+    if (bump) {
+      catsUpdatedAt = new Date().toISOString();
+      try { localStorage.setItem(CAT_TIME_KEY, catsUpdatedAt); } catch (e) {}
+      scheduleSyncPush();
+    }
   }
 
   const noneCategory = () => categories.find(c => c.id === NONE_ID) || defaultCategories().pop();
@@ -899,6 +993,7 @@
     await render();
     const savedCat = catById(memo.categoryId);
     toast('저장했어요 · ' + savedCat.emoji + ' ' + savedCat.name);
+    scheduleSyncPush();
   }
 
   $('#saveBtn').addEventListener('click', saveMemo);
@@ -1070,7 +1165,7 @@
       if (t.kind === 'composer') { composerCatId = null; refreshCatPreview(); }
       else {
         const m = memos.find(x => x.id === t.id);
-        if (m) { m.categoryId = classify(m.text); m.category = catById(m.categoryId).name; m.categoryManual = false; await dbApi.putMemo(m); await render(); }
+        if (m) { m.categoryId = classify(m.text); m.category = catById(m.categoryId).name; m.categoryManual = false; m.updatedAt = new Date().toISOString(); await dbApi.putMemo(m); await render(); scheduleSyncPush(); }
       }
     } else if (btn.dataset.cat) {
       const catId = btn.dataset.cat;
@@ -1078,7 +1173,7 @@
       if (t.kind === 'composer') { composerCatId = catId; refreshCatPreview(); }
       else {
         const m = memos.find(x => x.id === t.id);
-        if (m) { m.categoryId = catId; m.category = catById(catId).name; m.categoryManual = true; await dbApi.putMemo(m); await render(); }
+        if (m) { m.categoryId = catId; m.category = catById(catId).name; m.categoryManual = true; m.updatedAt = new Date().toISOString(); await dbApi.putMemo(m); await render(); scheduleSyncPush(); }
       }
     }
     closeCatMenu();
@@ -1304,11 +1399,19 @@
       if (!m) return;
       const preview = (m.text || '(첨부만 있는 메모)').split('\n')[0].slice(0, 40);
       if (!confirm(`이 메모를 삭제할까요?\n\n${preview}`)) return;
-      for (const mid of (m.mediaIds || [])) { try { await dbApi.deleteMedia(mid); } catch (e2) {} }
+      /* 동기화 툼스톤: 다른 기기에서도 지워지도록 남긴다 */
+      deletedMap[m.id] = new Date().toISOString();
+      saveDeleted();
+      for (const mid of (m.mediaIds || [])) {
+        deadMedia[mid] = new Date().toISOString();
+        try { await dbApi.deleteMedia(mid); } catch (e2) {}
+      }
+      saveDeadMedia();
       await dbApi.deleteMemo(id);
       memos = memos.filter(x => x.id !== id);
       await render();
       toast('삭제했어요');
+      scheduleSyncPush();
     }
   });
 
@@ -1319,7 +1422,7 @@
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); closeCatModal(); }
+    if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeCatMenu(); closeMenus(); closeCatModal(); closeSyncModal(); }
   });
 
   /* ============================================================
@@ -1516,7 +1619,470 @@
   });
 
   /* ============================================================
-   * 12. 시작
+   * 12. GitHub 동기화 (apthink-cyber/my-sync-data)
+   * ============================================================ */
+  const SYNC_PATH = 'quick-memo/state.json';
+  const MEDIA_DIR = 'quick-memo/media/';
+  const MEDIA_MAX_B64 = 900 * 1024;
+  const syn = { state: 'off', busy: false, at: '', message: '', timer: null };
+  const mediaInfoCache = new Map();  // mediaId -> {type,mime,name,width,height}
+  const MEDIA_SYNCED_KEY = 'quick-memo:media-synced';
+  const mediaSynced = new Set((() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MEDIA_SYNCED_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(-3000) : [];
+    } catch (e) { return []; }
+  })());
+  function markMediaSynced(id) {
+    mediaSynced.add(id);
+    try {
+      const arr = Array.from(mediaSynced).slice(-3000);
+      localStorage.setItem(MEDIA_SYNCED_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  const emptyDoc = () => ({ app: 'quick-memo', version: 1, updatedAt: '', memos: [], deleted: {}, categories: [], categoriesUpdatedAt: '' });
+  const syncTimeLabel = iso => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  };
+
+  function syncStateText() {
+    const cfg = GHSync.readCfg();
+    if (!cfg) return '설정 필요 · GitHub 토큰을 넣으면 PC·폰 메모가 같아져요';
+    if (syn.busy) return '동기화 중…';
+    if (syn.state === 'error' && syn.message) return syn.message;
+    return `연결됨 ✓ ${cfg.owner}/${cfg.repo}` + (syn.at ? ` · 마지막 동기화 ${syncTimeLabel(syn.at)}` : '');
+  }
+
+  function renderSyncUI() {
+    const cfg = GHSync.readCfg();
+    const btn = $('#syncBtn');
+    if (btn) {
+      btn.classList.toggle('sync-on', !!cfg);
+      btn.classList.toggle('sync-busy', !!syn.busy);
+      btn.classList.toggle('sync-err', !!(cfg && syn.state === 'error' && !syn.busy));
+      const label = $('#syncLabel');
+      if (label) label.textContent = !cfg ? '동기화' : (syn.busy ? '동기화 중' : (syn.state === 'error' ? '오류' : '연결됨'));
+      btn.title = syncStateText();
+    }
+    const info = $('#syncInfo');
+    if (info) {
+      info.textContent = syncStateText();
+      info.className = 'sync-info' + (cfg && syn.state === 'error' && !syn.busy ? ' err' : (cfg ? ' ok' : ''));
+    }
+    const name = $('#syncRepoName');
+    if (name) name.textContent = `${cfg ? cfg.owner : GHSync.OWNER}/${cfg ? cfg.repo : GHSync.REPO}`;
+  }
+
+  function syncMsg(text, kind) {
+    const el = $('#syncMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'sync-msg' + (kind ? ' ' + kind : '');
+    el.hidden = !text;
+  }
+
+  function normalizeCategories(list) {
+    const out = [];
+    const seen = new Set();
+    for (const c of Array.isArray(list) ? list : []) {
+      if (!c || typeof c !== 'object') continue;
+      const id = (typeof c.id === 'string' && c.id) ? c.id : newCatId();
+      if (id === NONE_ID || seen.has(id)) continue;
+      seen.add(id);
+      out.push({
+        id, name: cleanName(c.name) || '카테고리', emoji: String(c.emoji || '🏷️').slice(0, 4),
+        color: cleanColor(c.color, PALETTE[out.length % PALETTE.length]), keywords: cleanKw(c.keywords)
+      });
+    }
+    const noneRaw = (Array.isArray(list) ? list : []).find(c => c && c.id === NONE_ID) || {};
+    out.push({
+      id: NONE_ID, name: cleanName(noneRaw.name) || '미분류',
+      emoji: String(noneRaw.emoji || '📌').slice(0, 4),
+      color: cleanColor(noneRaw.color, '#6b7280'), keywords: [], fixed: true
+    });
+    return out.length ? out : defaultCategories();
+  }
+
+  async function localDoc() {
+    const doc = emptyDoc();
+    doc.updatedAt = new Date().toISOString();
+    doc.categories = categories.map(c => ({
+      id: c.id, name: c.name, emoji: c.emoji, color: c.color,
+      keywords: c.keywords.slice(), fixed: !!c.fixed
+    }));
+    doc.categoriesUpdatedAt = catsUpdatedAt || '';
+    doc.deleted = { ...deletedMap };
+    for (const m of memos) {
+      const media = [];
+      for (const mid of (m.mediaIds || [])) {
+        let info = mediaInfoCache.get(mid);
+        if (!info) {
+          const rec = await dbApi.getMedia(mid);
+          if (rec) {
+            info = { type: rec.type, mime: rec.mime, name: rec.name || '', width: rec.width || null, height: rec.height || null };
+            mediaInfoCache.set(mid, info);
+          }
+        }
+        if (info) media.push({ id: mid, ...info });
+      }
+      doc.memos.push({
+        id: m.id, text: m.text || '', createdAt: m.createdAt,
+        updatedAt: m.updatedAt || m.createdAt,
+        categoryId: m.categoryId || NONE_ID, categoryManual: !!m.categoryManual,
+        media
+      });
+    }
+    return doc;
+  }
+
+  function normalizeMemoDoc(m, ts) {
+    return {
+      id: m.id, text: typeof m.text === 'string' ? m.text : '', createdAt: m.createdAt,
+      updatedAt: ts, categoryId: typeof m.categoryId === 'string' ? m.categoryId : NONE_ID,
+      categoryManual: !!m.categoryManual,
+      media: (Array.isArray(m.media) ? m.media : []).filter(x => x && x.id).map(x => ({
+        id: x.id, type: x.type || 'image', mime: x.mime || '', name: x.name || '',
+        width: x.width || null, height: x.height || null
+      }))
+    };
+  }
+
+  function mergeDoc(remote, mine) {
+    const A = remote || emptyDoc(), B = mine || emptyDoc();
+    const out = emptyDoc();
+    out.updatedAt = [A.updatedAt, B.updatedAt].filter(Boolean).sort().pop() || '';
+
+    const del = {};
+    [A, B].forEach(D => Object.keys(D.deleted || {}).forEach(id => {
+      const ts = D.deleted[id] || '';
+      if (!del[id] || ts > del[id]) del[id] = ts;
+    }));
+
+    const byId = new Map();
+    [A, B].forEach(D => (D.memos || []).forEach(m => {
+      if (!m || !m.id || !m.createdAt) return;
+      const ts = m.updatedAt || m.createdAt || '';
+      const cur = byId.get(m.id);
+      if (!cur || ts >= cur.updatedAt) byId.set(m.id, normalizeMemoDoc(m, ts));
+    }));
+    byId.forEach((m, id) => {
+      if (del[id] && del[id] >= m.updatedAt) return;
+      out.memos.push(m);
+    });
+    Object.keys(del).forEach(id => { if (!byId.has(id)) out.deleted[id] = del[id]; });
+
+    const cut = new Date(Date.now() - 180 * 864e5).toISOString();
+    Object.keys(out.deleted).forEach(id => { if (!out.deleted[id] || out.deleted[id] < cut) delete out.deleted[id]; });
+
+    /* 카테고리 설정은 더 최근에 바뀐 쪽 */
+    const aT = A.categoriesUpdatedAt || '', bT = B.categoriesUpdatedAt || '';
+    if (Array.isArray(A.categories) && A.categories.length && aT > bT) {
+      out.categories = A.categories;
+      out.categoriesUpdatedAt = aT;
+    } else {
+      out.categories = Array.isArray(B.categories) ? B.categories : [];
+      out.categoriesUpdatedAt = bT;
+    }
+    return out;
+  }
+
+  function docKey(d) {
+    const o = d || {};
+    return JSON.stringify({
+      memos: (o.memos || []).map(m => [m.id, m.updatedAt, m.text, m.categoryId, (m.media || []).map(x => x.id).join(',')]).sort(),
+      deleted: Object.keys(o.deleted || {}).sort().map(id => [id, o.deleted[id]]),
+      cats: o.categoriesUpdatedAt || '',
+      catList: (o.categories || []).map(c => [c.id, c.name, c.color, c.emoji, (c.keywords || []).join('|')])
+    });
+  }
+
+  async function downloadMedia(md) {
+    try {
+      const r = await GHSync.getRaw(MEDIA_DIR + md.id + '.json');
+      if (r.missing) return null;
+      let bin;
+      try { bin = JSON.parse(GHSync.unb64(r.content)); } catch (e) { return null; }
+      if (!bin || !bin.data) return null;
+      const mime = md.mime || bin.mime || 'application/octet-stream';
+      const rec = {
+        id: md.id, memoId: bin.memoId || md.memoId || '', type: md.type || bin.type || 'image',
+        mime, name: md.name || bin.name || '', width: md.width || bin.width || null,
+        height: md.height || bin.height || null, blob: base64ToBlob(bin.data, mime),
+        createdAt: bin.createdAt || new Date().toISOString()
+      };
+      await dbApi.putMedia(rec);
+      mediaInfoCache.set(md.id, { type: rec.type, mime: rec.mime, name: rec.name, width: rec.width, height: rec.height });
+      markMediaSynced(md.id);
+      return rec;
+    } catch (e) { return null; }
+  }
+
+  async function applyDoc(doc) {
+    const d = doc || emptyDoc();
+    let changed = false;
+
+    if (Array.isArray(d.categories) && d.categories.length && (d.categoriesUpdatedAt || '') > (catsUpdatedAt || '')) {
+      categories = normalizeCategories(d.categories);
+      catsUpdatedAt = d.categoriesUpdatedAt || '';
+      try { localStorage.setItem(CAT_TIME_KEY, catsUpdatedAt); } catch (e) {}
+      saveCategories(false);
+      if ($('#catModal').classList.contains('open')) renderCatModal();
+      refreshCatPreview();
+      changed = true;
+    }
+
+    Object.keys(d.deleted || {}).forEach(id => {
+      if (!deletedMap[id] || d.deleted[id] > deletedMap[id]) deletedMap[id] = d.deleted[id];
+    });
+    saveDeleted();
+
+    const localById = new Map(memos.map(m => [m.id, m]));
+    for (const rm of d.memos || []) {
+      const dl = deletedMap[rm.id];
+      if (dl && dl >= (rm.updatedAt || rm.createdAt || '')) continue;
+      const cur = localById.get(rm.id);
+      if (cur && (cur.updatedAt || cur.createdAt || '') >= (rm.updatedAt || rm.createdAt || '')) continue;
+      const memo = {
+        id: rm.id, text: rm.text || '', createdAt: rm.createdAt,
+        updatedAt: rm.updatedAt || rm.createdAt,
+        categoryId: catHasId(rm.categoryId) ? rm.categoryId : classify(rm.text || ''),
+        categoryManual: !!rm.categoryManual, mediaIds: []
+      };
+      for (const md of rm.media || []) {
+        let rec = await dbApi.getMedia(md.id);
+        if (!rec) rec = await downloadMedia(md);
+        if (!rec) continue;
+        memo.mediaIds.push(md.id);
+      }
+      memo.category = catById(memo.categoryId).name;
+      await dbApi.putMemo(memo);
+      localById.set(memo.id, memo);
+      changed = true;
+    }
+
+    for (const m of Array.from(localById.values())) {
+      const dl = deletedMap[m.id];
+      if (dl && dl >= (m.updatedAt || m.createdAt || '')) {
+        for (const mid of m.mediaIds || []) { try { await dbApi.deleteMedia(mid); } catch (e) {} }
+        await dbApi.deleteMemo(m.id);
+        localById.delete(m.id);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      memos = Array.from(localById.values());
+      if (currentFilter !== 'all' && !catHasId(currentFilter)) currentFilter = 'all';
+      await render();
+    }
+    return changed;
+  }
+
+  async function pushMedia(doc) {
+    let uploaded = 0, skipped = 0;
+    for (const rm of doc.memos || []) {
+      for (const md of rm.media || []) {
+        if (mediaSynced.has(md.id)) continue;
+        const rec = await dbApi.getMedia(md.id);
+        if (!rec) continue;
+        try {
+          const body = JSON.stringify({
+            id: rec.id, memoId: rm.id, type: rec.type, mime: rec.mime, name: rec.name || '',
+            width: rec.width || null, height: rec.height || null, createdAt: rec.createdAt || null,
+            data: await blobToBase64(rec.blob)
+          });
+          const content = GHSync.b64(body);
+          if (content.length > MEDIA_MAX_B64) { skipped++; continue; }
+          await GHSync.putRaw(MEDIA_DIR + md.id + '.json', content, '빠른 메모 미디어 ' + md.id);
+          markMediaSynced(md.id);
+          uploaded++;
+        } catch (e) { skipped++; }
+      }
+    }
+    return { uploaded, skipped };
+  }
+
+  async function cleanupDeadMedia() {
+    for (const id of Object.keys(deadMedia)) {
+      try {
+        const r = await GHSync.getRaw(MEDIA_DIR + id + '.json');
+        if (r.missing) { delete deadMedia[id]; continue; }
+        await GHSync.remove(MEDIA_DIR + id + '.json', r.sha, '빠른 메모 미디어 삭제 ' + id);
+        delete deadMedia[id];
+      } catch (e) { /* 다음 동기화에 다시 시도 */ }
+    }
+    saveDeadMedia();
+  }
+
+  async function pushDoc(doc, sha, cfg) {
+    doc.updatedAt = new Date().toISOString();
+    const res = await GHSync.put(SYNC_PATH, doc, sha, '빠른 메모 동기화 ' + doc.updatedAt, cfg);
+    if (!res.conflict) return res;
+    const again = await GHSync.pull(SYNC_PATH, cfg);
+    const m = mergeDoc(again.missing ? emptyDoc() : again.doc, await localDoc());
+    await applyDoc(m);
+    m.updatedAt = new Date().toISOString();
+    const res2 = await GHSync.put(SYNC_PATH, m, again.sha, '빠른 메모 동기화 ' + m.updatedAt, cfg);
+    if (res2.conflict) throw new Error('다른 기기와 동시에 수정했어요. 잠시 후 다시 시도해 주세요.');
+    return res2;
+  }
+
+  async function doSync(opts = {}) {
+    const cfg = GHSync.readCfg();
+    if (!cfg) { syn.state = 'off'; renderSyncUI(); return { ok: false, reason: 'noconfig' }; }
+    if (syn.busy) return { ok: false, reason: 'busy' };
+    syn.busy = true;
+    renderSyncUI();
+    try {
+      const remote = await GHSync.pull(SYNC_PATH, cfg);
+      const mine = await localDoc();
+      const merged = mergeDoc(remote.missing ? emptyDoc() : remote.doc, mine);
+      const kMine = docKey(mine), kRemote = remote.missing ? '' : docKey(remote.doc), kMerged = docKey(merged);
+      const localDiff = kMerged !== kMine;
+      const remoteDiff = !!remote.missing || kMerged !== kRemote;
+      if (localDiff) await applyDoc(merged);
+      if (remoteDiff) {
+        await pushMedia(merged);
+        await pushDoc(merged, remote.sha, cfg);
+      }
+      await cleanupDeadMedia();
+      syn.at = new Date().toISOString();
+      syn.state = 'ok';
+      syn.message = '';
+      if (!opts.silent) toast(localDiff ? '다른 기기의 메모를 받아왔어요' : '동기화했어요');
+      return { ok: true, pulled: localDiff, pushed: remoteDiff };
+    } catch (e) {
+      const msg = GHSync.describe(e);
+      syn.message = msg;
+      syn.state = 'error';
+      if (!opts.silent) toast(msg, 4000);
+      return { ok: false, reason: 'error', message: msg };
+    } finally {
+      syn.busy = false;
+      renderSyncUI();
+    }
+  }
+
+  function scheduleSyncPush() {
+    if (!GHSync.readCfg()) return;
+    clearTimeout(syn.timer);
+    syn.timer = setTimeout(() => {
+      if (syn.busy) { scheduleSyncPush(); return; }
+      doSync({ silent: true });
+    }, 1100);
+  }
+
+  function openSyncModal() {
+    const cfg = GHSync.readCfg();
+    const tok = $('#syncToken');
+    if (tok) {
+      tok.value = '';
+      tok.placeholder = cfg ? '저장된 토큰이 있어요 · 바꿀 때만 새로 입력' : 'github_pat_... 토큰을 붙여넣기';
+    }
+    syncMsg('', '');
+    renderSyncUI();
+    $('#syncModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSyncModal() {
+    if (!$('#syncModal').classList.contains('open')) return;
+    $('#syncModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function saveSyncToken(e) {
+    if (e) e.preventDefault();
+    const token = ($('#syncToken').value || '').trim();
+    const cfg = GHSync.readCfg();
+    if (!token && !cfg) { syncMsg('토큰을 먼저 입력해 주세요.', 'err'); return; }
+    const candidate = {
+      token: token || cfg.token,
+      owner: (cfg && cfg.owner) || GHSync.OWNER,
+      repo: (cfg && cfg.repo) || GHSync.REPO,
+      branch: (cfg && cfg.branch) || GHSync.BRANCH
+    };
+    syncMsg('연결을 확인하는 중…', '');
+    GHSync.test(candidate).then(t => {
+      if (!t.ok) { syncMsg(t.message, 'err'); return; }
+      GHSync.writeCfg(candidate);
+      $('#syncToken').value = '';
+      syncMsg(t.message, 'ok');
+      renderSyncUI();
+      doSync({ silent: false }).then(r => {
+        if (r && r.ok) syncMsg('연결했어요 · 이제 메모가 자동으로 양쪽에 저장됩니다.', 'ok');
+        else if (r && r.message) syncMsg(r.message, 'err');
+      });
+    });
+  }
+
+  function initSync() {
+    $('#syncBtn').addEventListener('click', openSyncModal);
+    $('#syncClose').addEventListener('click', closeSyncModal);
+    $('#syncFootClose').addEventListener('click', closeSyncModal);
+    $('#syncModal').addEventListener('click', e => { if (e.target.id === 'syncModal') closeSyncModal(); });
+    $('#syncForm').addEventListener('submit', saveSyncToken);
+    $('#syncShow').addEventListener('click', () => {
+      const t = $('#syncToken');
+      t.type = t.type === 'password' ? 'text' : 'password';
+      $('#syncShow').textContent = t.type === 'password' ? '보기' : '숨기기';
+    });
+    $('#syncTestBtn').addEventListener('click', () => {
+      const token = ($('#syncToken').value || '').trim();
+      const cfg = GHSync.readCfg();
+      if (!token && !cfg) { syncMsg('토큰을 먼저 입력해 주세요.', 'err'); return; }
+      syncMsg('연결을 확인하는 중…', '');
+      GHSync.test({ token: token || cfg.token }).then(t => {
+        syncMsg(t.message + (t.ok ? ' · 저장을 누르면 이 토큰으로 연결돼요.' : ''), t.ok ? 'ok' : 'err');
+      });
+    });
+    $('#syncNowBtn').addEventListener('click', () => {
+      if (!GHSync.readCfg()) { syncMsg('먼저 토큰을 저장해 주세요.', 'err'); return; }
+      syncMsg('동기화 중…', '');
+      doSync({ silent: false }).then(r => {
+        syncMsg(r && r.ok ? '동기화했어요 · ' + syncTimeLabel(syn.at) : (r && r.message) || '동기화하지 못했어요', r && r.ok ? 'ok' : 'err');
+      });
+    });
+    $('#syncOffBtn').addEventListener('click', () => {
+      if (!confirm('이 브라우저에서 동기화 연결을 끊을까요?\n\n저장소의 메모는 그대로 남고, 이 기기의 메모도 지워지지 않아요.')) return;
+      GHSync.clearCfg();
+      syn.state = 'off'; syn.at = ''; syn.message = '';
+      syncMsg('연결을 끊었어요. 이 브라우저에서는 로컬로만 저장됩니다.', 'ok');
+      renderSyncUI();
+    });
+
+    GHSync.onConfigChange(cfg => {
+      renderSyncUI();
+      if (cfg) doSync({ silent: true });
+    });
+
+    renderSyncUI();
+    if (GHSync.readCfg()) setTimeout(() => doSync({ silent: true }), 700);
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (!GHSync.readCfg() || syn.busy) return;
+      if (syn.at && (Date.now() - new Date(syn.at).getTime()) < 45000) return;
+      doSync({ silent: true });
+    }, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!GHSync.readCfg() || syn.busy) return;
+      doSync({ silent: true });
+    });
+  }
+
+  /* 진단용 (토큰은 노출하지 않음) */
+  window.__qmSync = {
+    status: () => ({ configured: !!GHSync.readCfg(), state: syn.state, busy: !!syn.busy, at: syn.at, message: syn.message }),
+    now: () => doSync({ silent: true }),
+    localDoc: () => localDoc()
+  };
+
+  /* ============================================================
+   * 12-1. 시작
    * ============================================================ */
   function initHeaderScroll() {
     const h = $('#appHeader');
@@ -1535,6 +2101,10 @@
       memos = [];
       toast('저장소를 열지 못했어요. 시크릿 모드에서는 저장이 안 될 수 있어요.', 4000);
     }
+    /* 동기화용 타임스탬프가 없는 예전 메모 보정 */
+    for (const m of memos) {
+      if (!m.updatedAt) { m.updatedAt = m.createdAt; try { await dbApi.putMemo(m); } catch (e) {} }
+    }
     try { await migrateMemoCategories(); } catch (e) {}
     const draft = localStorage.getItem('quick-memo:draft');
     if (draft) {
@@ -1543,6 +2113,7 @@
     }
     await render();
     editor.focus();
+    initSync();
     window.__quickMemoReady = true;
   }
 

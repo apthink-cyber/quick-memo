@@ -1,6 +1,6 @@
 /* 빠른 메모 서비스 워커: 네트워크 우선, 오프라인일 때 캐시로 응답 */
-const CACHE = 'quick-memo-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'quick-memo-v2';
+const ASSETS = ['./', './index.html', './sync.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -20,6 +20,8 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  /* GitHub API(동기화)는 캐시하지 않는다 */
+  if (url.hostname === 'api.github.com') return;
 
   event.respondWith(
     fetch(req)
