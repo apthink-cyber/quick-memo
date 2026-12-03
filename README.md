@@ -32,6 +32,7 @@
 - 토큰 발급: https://github.com/settings/personal-access-tokens/new → Repository access 에서 `my-sync-data` 하나 선택 → Contents: Read and write
 - **한 번에 연결(원클릭)**: `https://apthink-cyber.github.io/quick-memo/#sync=<토큰>` 링크를 열면 토큰이 저장되고 주소창의 `#sync=...`는 즉시 지워지며 바로 동기화까지 실행됩니다. 같은 주소를 쓰는 프롬프트 북도 함께 연결되므로 기기마다 한 번만 열면 됩니다.
 - 코드에는 토큰 값을 넣지 않습니다. `sync.js`는 주소의 해시에서 읽은 값만 쓰고, 해시는 `history.replaceState`로 바로 지웁니다.
+- 인앱 브라우저(카카오톡·텔레그램 등)에서 열면 그 앱 전용 저장소에 저장되어 평소 쓰는 브라우저와 연결되지 않습니다. **평소 쓰는 Chrome·Safari 또는 홈화면 앱에서** 여세요.
 - 동기화 파일: `quick-memo/state.json` (메모·카테고리·삭제 툼스톤), `quick-memo/media/{id}.json` (사진·음성, 파일당 약 1MB 이하만)
 - 병합: 메모별 `updatedAt` 최신 우선, 삭제는 툼스톤으로 전파, 카테고리 설정은 더 최근에 바뀐 쪽
 - 토큰이 없거나 네트워크가 막혀도 이 기기의 IndexedDB 로 정상 동작하고, 나중에 연결하면 합쳐집니다.
