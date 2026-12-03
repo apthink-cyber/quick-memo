@@ -1204,6 +1204,7 @@
     }
     categories = categories.filter(c => c.id !== cat.id);
     saveCategories();
+    if (composerCatId === cat.id) composerCatId = null;
     renderCatModal();
     refreshCatPreview();
     if (currentFilter === cat.id) currentFilter = 'all';
