@@ -159,8 +159,8 @@
   .cat-todo{color:var(--c-todo);background:var(--c-todo-bg)}
   .cat-life{color:var(--c-life);background:var(--c-life-bg)}
   .cat-none{color:var(--c-none);background:var(--c-none-bg)}
-  .memo-title{margin:0;font-weight:700;font-size:1.02rem;letter-spacing:-.01em;word-break:break-word;white-space:pre-wrap}
-  .memo-text{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;color:color-mix(in srgb,var(--text) 88%,var(--muted));font-size:.94rem}
+  .memo-title{margin:0;font-weight:700;font-size:1.02rem;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+  .memo-text{margin:4px 0 0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;color:color-mix(in srgb,var(--text) 88%,var(--muted));font-size:.94rem}
   .memo-text.clamp{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
   .more-btn{border:0;background:none;color:var(--accent);font-size:.78rem;padding:4px 0 0;cursor:pointer}
   .memo-media{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -264,7 +264,7 @@
     <div class="filters" id="filters" role="tablist"></div>
     <div class="search" id="searchWrap">
       <span aria-hidden="true">🔍</span>
-      <input id="searchInput" type="search" placeholder="키워드 또는 날짜 (예: 회의, 2026-12, 12-03)" aria-label="메모 검색">
+      <input id="searchInput" type="search" placeholder="키워드 또는 날짜 검색" aria-label="메모 검색">
       <button class="clear" id="searchClear" aria-label="검색어 지우기">✕</button>
     </div>
   </section>
