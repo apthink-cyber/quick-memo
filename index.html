@@ -1772,7 +1772,8 @@
       if (del[id] && del[id] >= m.updatedAt) return;
       out.memos.push(m);
     });
-    Object.keys(del).forEach(id => { if (!byId.has(id)) out.deleted[id] = del[id]; });
+    /* 지운 메모의 툼스톤은 남겨 두어야 다른 기기에서 되살아나지 않는다 */
+    Object.keys(del).forEach(id => { out.deleted[id] = del[id]; });
 
     const cut = new Date(Date.now() - 180 * 864e5).toISOString();
     Object.keys(out.deleted).forEach(id => { if (!out.deleted[id] || out.deleted[id] < cut) delete out.deleted[id]; });
