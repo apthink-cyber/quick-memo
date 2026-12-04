@@ -136,6 +136,22 @@
     return { ok: false, kind: 'http', ms: ms, message: 'GitHub 응답 오류 (' + r.status + ')' };
   }
 
+  /* 1MB 초과 파일의 본문 읽기
+   * Contents API는 1MB가 넘는 파일에 본문을 담지 않는다(encoding: none).
+   * 이때는 raw 미디어 타입으로 본문을 받고, 그것도 안 되면 서명된 download_url 로 받는다. */
+  async function fetchLargeText(url, downloadUrl, cfg) {
+    var h = headers(cfg);
+    h['Accept'] = 'application/vnd.github.raw';
+    var r = await fetch(url, { headers: h, cache: 'no-store' });
+    if (r.ok) return b64(await r.text());
+    if (downloadUrl) {
+      var r2 = await fetch(downloadUrl, { cache: 'no-store' });
+      if (r2.ok) return b64(await r2.text());
+      throw err(r2.status, '');
+    }
+    throw err(r.status, '');
+  }
+
   /* 파일 읽기: 없으면 {missing:true} */
   async function pull(path, cfg) {
     cfg = cfg || readCfg();
@@ -153,12 +169,7 @@
     if (Array.isArray(j)) throw err(0, '폴더 경로입니다.');
     var text;
     if (!j.content && j.encoding === 'none') {
-      /* 1MB 초과 파일: JSON 응답에는 내용이 없으므로 raw 미디어 타입으로 본문을 받는다 */
-      var hRaw = headers(cfg);
-      hRaw['Accept'] = 'application/vnd.github.raw';
-      var rRaw = await fetch(url, { headers: hRaw, cache: 'no-store' });
-      if (!rRaw.ok) throw err(rRaw.status, '');
-      text = await rRaw.text();
+      text = unb64(await fetchLargeText(url, j.download_url, cfg));
     } else {
       text = unb64(j.content);
     }
@@ -224,12 +235,7 @@
     var j = await r.json();
     var content = String(j.content || '').replace(/\s+/g, '');
     if (!content && j.encoding === 'none') {
-      /* 1MB 초과 파일은 JSON 응답에 내용이 없다 → raw 미디어 타입으로 다시 받는다 */
-      var hRaw = headers(cfg);
-      hRaw['Accept'] = 'application/vnd.github.raw';
-      var rRaw = await fetch(url, { headers: hRaw, cache: 'no-store' });
-      if (!rRaw.ok) throw err(rRaw.status, '');
-      content = b64(await rRaw.text());
+      content = await fetchLargeText(url, j.download_url, cfg);
     }
     return { content: content, sha: j.sha, size: j.size };
   }
