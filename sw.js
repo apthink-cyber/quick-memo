@@ -1,5 +1,5 @@
 /* 빠른 메모 서비스 워커: 네트워크 우선, 오프라인일 때 캐시로 응답 */
-const CACHE = 'quick-memo-v3';
+const CACHE = 'quick-memo-v4';
 const ASSETS = ['./', './index.html', './sync.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

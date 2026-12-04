@@ -117,6 +117,8 @@
   .attach-chip{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card-2);padding:6px;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);max-width:100%}
   .attach-chip img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block}
   .attach-chip .name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .attach-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .attach-chip .ico{font-size:20px;line-height:1}
   .attach-chip .x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
   .composer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .tool-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:var(--card-2);color:var(--text);border-radius:10px;padding:7px 11px;font-size:.82rem;cursor:pointer;transition:background .15s,border-color .15s}
@@ -169,6 +171,12 @@
   .thumb img{width:104px;height:104px;object-fit:cover;display:block}
   .audio-row{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:2px}
   .audio-row audio{width:100%;height:38px}
+  .file-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid var(--line);background:var(--card-2);border-radius:12px;padding:9px 12px;font-size:.78rem;color:var(--text);text-decoration:none;line-height:1.35}
+  .file-chip:hover{border-color:var(--line-strong);background:var(--card)}
+  .file-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .file-chip .ico{font-size:17px;line-height:1;flex:0 0 auto}
+  .file-chip .name{max-width:min(56vw,300px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;min-width:0}
+  .file-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
   .audio-hint{font-size:.72rem;color:var(--faint);line-height:1.4}
   .memo-foot{display:flex;justify-content:flex-end;margin-top:8px;opacity:0;transition:opacity .15s}
   .memo:hover .memo-foot,.memo:focus-within .memo-foot{opacity:1}
@@ -267,6 +275,13 @@
     .controls{gap:8px}
     .search{min-width:100%}
   }
+  /* 좁은 화면에서도 작성 버튼들이 두 줄 안에 들어오게 */
+  @media (max-width:430px){
+    .composer-bar{gap:5px}
+    .composer-bar .tool-btn{padding:7px 8px;font-size:.78rem}
+    .composer-bar .cat-preview{padding:5px 8px;font-size:.72rem}
+    .composer-bar .save-btn{padding:8px 13px;font-size:.84rem}
+  }
   /* ---------- GitHub 동기화 ---------- */
   .ghost-btn.sync-on{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
   .ghost-btn.sync-err{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--danger)}
@@ -332,8 +347,10 @@
       <button class="tool-btn" id="voiceTypeBtn" title="말로 쓰기 (음성 받아쓰기)">🎙️ 말로 쓰기</button>
       <button class="tool-btn" id="imageBtn" title="사진 첨부">🖼️ 사진</button>
       <button class="tool-btn" id="audioBtn" title="음성 파일 첨부">🎵 음성 첨부</button>
+      <button class="tool-btn" id="fileBtn" title="파일 첨부 (PDF·엑셀·워드·한글·압축 등, 1개 5MB까지)">📎 파일</button>
       <input type="file" id="imageInput" accept="image/*" multiple hidden>
       <input type="file" id="audioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
+      <input type="file" id="fileInput" multiple hidden>
       <button class="cat-preview" id="catPreview" title="카테고리 직접 지정">자동 분류 · 미분류</button>
       <button class="save-btn" id="saveBtn">저장</button>
     </div>
@@ -461,10 +478,12 @@
         <div class="edit-tools">
           <button class="tool-btn" id="editImageBtn" type="button" title="사진 추가">🖼️ 사진 추가</button>
           <button class="tool-btn" id="editAudioBtn" type="button" title="음성 파일 추가">🎵 음성 추가</button>
+          <button class="tool-btn" id="editFileBtn" type="button" title="파일 추가 (PDF·엑셀·워드·한글·압축 등, 1개 5MB까지)">📎 파일 추가</button>
           <input type="file" id="editImageInput" accept="image/*" multiple hidden>
           <input type="file" id="editAudioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
+          <input type="file" id="editFileInput" multiple hidden>
         </div>
-        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. × 를 누른 첨부는 저장할 때 지워져요.</p>
+        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. 파일은 1개 5MB까지. × 를 누른 첨부는 저장할 때 지워져요.</p>
       </div>
     </div>
     <div class="cat-modal-foot">
@@ -475,7 +494,7 @@
   </div>
 </div>
 
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -493,6 +512,16 @@
   const fmtDateTime = d => `${dateKey(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const fmtDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
+
+  /* 일반 첨부파일은 1개당 원본 5MB까지 */
+  const FILE_MAX = 5 * 1024 * 1024;
+  function fmtSize(n) {
+    const b = Math.max(0, Number(n) || 0);
+    const trim = s => s.replace(/\.0$/, '');
+    if (b < 1024) return b + 'B';
+    if (b < 1024 * 1024) return trim((b / 1024).toFixed(b < 10 * 1024 ? 1 : 0)) + 'KB';
+    return trim((b / (1024 * 1024)).toFixed(1)) + 'MB';
+  }
 
   function toast(msg, ms = 2400) {
     const el = $('#toast');
@@ -822,7 +851,7 @@
     for (const mid of (m.mediaIds || [])) {
       const rec = await dbApi.getMedia(mid);
       if (!rec) continue;
-      mediaMeta.set(mid, { type: rec.type, mime: rec.mime, name: rec.name });
+      mediaMeta.set(mid, { type: rec.type, mime: rec.mime, name: rec.name, size: rec.size || (rec.blob && rec.blob.size) || 0 });
       let url = mediaUrl.get(mid);
       if (!url) {
         url = URL.createObjectURL(rec.blob);
@@ -854,6 +883,24 @@
         row.appendChild(audio);
         row.appendChild(hint);
         container.appendChild(row);
+      } else if (rec.type === 'file') {
+        /* 일반 첨부파일: 누르면 원본 파일명 그대로 내려받는다 */
+        const a = document.createElement('a');
+        a.className = 'file-chip';
+        a.href = url;
+        a.download = rec.name || 'file';
+        a.title = '눌러서 내려받기 · ' + (rec.name || '파일');
+        const icon = document.createElement('span');
+        icon.className = 'ico';
+        icon.textContent = '📄';
+        const nm = document.createElement('span');
+        nm.className = 'name';
+        nm.textContent = rec.name || '파일';
+        const sz = document.createElement('span');
+        sz.className = 'size';
+        sz.textContent = '· ' + fmtSize(rec.size || (rec.blob && rec.blob.size));
+        a.append(icon, nm, sz);
+        container.appendChild(a);
       }
     }
   }
@@ -927,14 +974,20 @@
         chip.appendChild(img);
       } else {
         const icon = document.createElement('span');
-        icon.textContent = '🎵';
-        icon.style.fontSize = '22px';
+        icon.className = 'ico';
+        icon.textContent = p.type === 'file' ? '📄' : '🎵';
         chip.appendChild(icon);
       }
       const nm = document.createElement('span');
       nm.className = 'name';
-      nm.textContent = p.type === 'audio' ? (p.name || '음성 파일') : '사진';
+      nm.textContent = p.type === 'file' ? (p.name || '파일') : p.type === 'audio' ? (p.name || '음성 파일') : '사진';
       chip.appendChild(nm);
+      if (p.type === 'file') {
+        const sz = document.createElement('span');
+        sz.className = 'size';
+        sz.textContent = '· ' + fmtSize(p.size || (p.blob && p.blob.size));
+        chip.appendChild(sz);
+      }
       const x = document.createElement('button');
       x.className = 'x'; x.type = 'button'; x.textContent = '×';
       x.setAttribute('aria-label', '첨부 삭제');
@@ -1010,9 +1063,29 @@
     toast('음성을 첨부했어요. 자막이 필요하면 피클 채팅에 파일을 보내주세요.');
   }
 
+  function addFiles(files) {
+    let n = 0;
+    const blocked = [];
+    for (const file of files) {
+      if (!file) continue;
+      if (file.size > FILE_MAX) { blocked.push(file); continue; }
+      pending.push({
+        tmpId: uid(), type: 'file', blob: file, mime: file.type || 'application/octet-stream',
+        name: file.name || '파일', size: file.size, url: null
+      });
+      n++;
+    }
+    renderAttachStrip();
+    if (blocked.length) {
+      toast(`파일은 1개당 5MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+    } else if (n) {
+      toast(n === 1 ? `파일을 첨부했어요 · ${pending[pending.length - 1].name}` : `파일 ${n}개를 첨부했어요`, 2600);
+    }
+  }
+
   async function saveMemo() {
     const text = editor.value.trim();
-    if (!text && !pending.length) { editor.focus(); toast('내용을 입력하거나 사진·음성을 첨부해 주세요'); return; }
+    if (!text && !pending.length) { editor.focus(); toast('내용을 입력하거나 파일을 첨부해 주세요'); return; }
     const now = new Date();
     const catId = composerCatId && catHasId(composerCatId) ? composerCatId : classify(text);
     const memo = {
@@ -1030,7 +1103,8 @@
         const mid = uid();
         await dbApi.putMedia({
           id: mid, memoId: memo.id, type: p.type, mime: p.mime,
-          name: p.name || '', width: p.width || null, height: p.height || null,
+          name: p.name || '', size: p.size || (p.blob && p.blob.size) || null,
+          width: p.width || null, height: p.height || null,
           blob: p.blob, createdAt: now.toISOString()
         });
         memo.mediaIds.push(mid);
@@ -1105,6 +1179,11 @@
   $('#audioInput').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
     if (f) addAudio(f);
+    e.target.value = '';
+  });
+  $('#fileBtn').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => {
+    addFiles(Array.from(e.target.files || []));
     e.target.value = '';
   });
 
@@ -1483,14 +1562,22 @@
       chip.appendChild(img);
     } else {
       const icon = document.createElement('span');
-      icon.textContent = '🎵';
-      icon.style.fontSize = '22px';
+      icon.className = 'ico';
+      icon.textContent = item.type === 'file' ? '📄' : '🎵';
       chip.appendChild(icon);
     }
     const nm = document.createElement('span');
     nm.className = 'name';
-    nm.textContent = item.type === 'audio' ? (item.name || '음성 파일') : (kind === 'added' ? '새 사진' : '사진');
+    nm.textContent = item.type === 'file'
+      ? (item.name || '파일')
+      : item.type === 'audio' ? (item.name || '음성 파일') : (kind === 'added' ? '새 사진' : '사진');
     chip.appendChild(nm);
+    if (item.type === 'file') {
+      const sz = document.createElement('span');
+      sz.className = 'size';
+      sz.textContent = '· ' + fmtSize(item.size || (item.blob && item.blob.size));
+      chip.appendChild(sz);
+    }
     const x = document.createElement('button');
     x.className = 'x'; x.type = 'button'; x.textContent = '×';
     x.setAttribute('aria-label', '이 첨부 지우기');
@@ -1517,16 +1604,20 @@
     if (!editState.kept.length && !editState.added.length) {
       const p = document.createElement('div');
       p.className = 'edit-empty';
-      p.textContent = '첨부 없음 · 사진이나 음성을 더할 수 있어요';
+      p.textContent = '첨부 없음 · 사진·음성·파일을 더할 수 있어요';
       box.appendChild(p);
     }
     for (const k of editState.kept) box.appendChild(editChip(k, 'kept'));
     for (const a of editState.added) box.appendChild(editChip(a, 'added'));
-    const imgs = editState.kept.filter(x => x.type === 'image').length + editState.added.filter(x => x.type === 'image').length;
-    const auds = editState.kept.filter(x => x.type === 'audio').length + editState.added.filter(x => x.type === 'audio').length;
-    $('#editAttachCount').textContent = (imgs || auds)
-      ? `${imgs ? `사진 ${imgs}` : ''}${imgs && auds ? ' · ' : ''}${auds ? `음성 ${auds}` : ''}`
-      : '';
+    const all = [...editState.kept, ...editState.added];
+    const imgs = all.filter(x => x.type === 'image').length;
+    const auds = all.filter(x => x.type === 'audio').length;
+    const files = all.filter(x => x.type === 'file').length;
+    $('#editAttachCount').textContent = [
+      imgs ? `사진 ${imgs}` : '',
+      auds ? `음성 ${auds}` : '',
+      files ? `파일 ${files}` : ''
+    ].filter(Boolean).join(' · ');
   }
 
   async function openEditModal(id) {
@@ -1562,7 +1653,7 @@
         url = URL.createObjectURL(rec.blob);
         editState.urls.push(url);
       }
-      editState.kept.push({ id: mid, type: rec.type, mime: rec.mime, name: rec.name || '', url });
+      editState.kept.push({ id: mid, type: rec.type, mime: rec.mime, name: rec.name || '', size: rec.size || (rec.blob && rec.blob.size) || 0, url });
     }
     if (!editState.open || editState.id !== id) return; // 불러오는 사이에 닫혔으면 그대로 둠
     renderEditAttach();
@@ -1615,13 +1706,33 @@
     toast('음성을 더했어요 · 저장을 누르면 반영돼요');
   }
 
+  function addEditFiles(files) {
+    let n = 0;
+    const blocked = [];
+    for (const file of files) {
+      if (!file) continue;
+      if (file.size > FILE_MAX) { blocked.push(file); continue; }
+      editState.added.push({
+        tmpId: uid(), type: 'file', blob: file, mime: file.type || 'application/octet-stream',
+        name: file.name || '파일', size: file.size, url: ''
+      });
+      n++;
+    }
+    if (n) renderEditAttach();
+    if (blocked.length) {
+      toast(`파일은 1개당 5MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+    } else if (n) {
+      toast(n === 1 ? '파일을 더했어요 · 저장을 누르면 반영돼요' : `파일 ${n}개를 더했어요 · 저장을 누르면 반영돼요`, 2600);
+    }
+  }
+
   async function saveEdit() {
     const id = editState.id;
     const m = id ? memos.find(x => x.id === id) : null;
     if (!m) { closeEditModal(); toast('메모를 찾지 못했어요'); return; }
     const text = $('#editText').value.replace(/\s+$/, '');
     if (!text.trim() && !editState.kept.length && !editState.added.length) {
-      toast('본문을 입력하거나 사진·음성을 남겨 주세요');
+      toast('본문을 입력하거나 파일을 남겨 주세요');
       $('#editText').focus();
       return;
     }
@@ -1641,10 +1752,11 @@
         const mid = uid();
         await dbApi.putMedia({
           id: mid, memoId: m.id, type: p.type, mime: p.mime,
-          name: p.name || '', width: p.width || null, height: p.height || null,
+          name: p.name || '', size: p.size || (p.blob && p.blob.size) || null,
+          width: p.width || null, height: p.height || null,
           blob: p.blob, createdAt: now
         });
-        mediaInfoCache.set(mid, { type: p.type, mime: p.mime, name: p.name || '', width: p.width || null, height: p.height || null });
+        mediaInfoCache.set(mid, { type: p.type, mime: p.mime, name: p.name || '', size: p.size || (p.blob && p.blob.size) || null, width: p.width || null, height: p.height || null });
         mediaIds.push(mid);
       }
 
@@ -1685,6 +1797,11 @@
   $('#editAudioInput').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
     if (f) addEditAudio(f);
+    e.target.value = '';
+  });
+  $('#editFileBtn').addEventListener('click', () => $('#editFileInput').click());
+  $('#editFileInput').addEventListener('change', e => {
+    addEditFiles(Array.from(e.target.files || []));
     e.target.value = '';
   });
   $('#editCatBtn').addEventListener('click', () => {
@@ -1818,7 +1935,8 @@
           if (!rec) continue;
           const item = {
             id: rec.id, memoId: rec.memoId, type: rec.type, mime: rec.mime,
-            name: rec.name || '', width: rec.width || null, height: rec.height || null,
+            name: rec.name || '', size: rec.size || (rec.blob && rec.blob.size) || null,
+            width: rec.width || null, height: rec.height || null,
             createdAt: rec.createdAt || null
           };
           if (includeMedia) item.data = await blobToBase64(rec.blob);
@@ -1917,7 +2035,7 @@
           try {
             await dbApi.putMedia({
               id: mid, memoId: memo.id, type: src.type || 'image', mime: src.mime || 'application/octet-stream',
-              name: src.name || '', width: src.width || null, height: src.height || null,
+              name: src.name || '', size: src.size || null, width: src.width || null, height: src.height || null,
               blob: base64ToBlob(src.data, src.mime), createdAt: src.createdAt || memo.createdAt
             });
             addedMedia++;
@@ -1940,7 +2058,7 @@
    * ============================================================ */
   const SYNC_PATH = 'quick-memo/state.json';
   const MEDIA_DIR = 'quick-memo/media/';
-  const MEDIA_MAX_B64 = 900 * 1024;
+  const MEDIA_MAX_B64 = 10 * 1024 * 1024;
   const syn = { state: 'off', busy: false, at: '', message: '', timer: null };
   const mediaInfoCache = new Map();  // mediaId -> {type,mime,name,width,height}
   const MEDIA_SYNCED_KEY = 'quick-memo:media-synced';
@@ -2039,7 +2157,7 @@
         if (!info) {
           const rec = await dbApi.getMedia(mid);
           if (rec) {
-            info = { type: rec.type, mime: rec.mime, name: rec.name || '', width: rec.width || null, height: rec.height || null };
+            info = { type: rec.type, mime: rec.mime, name: rec.name || '', size: rec.size || (rec.blob && rec.blob.size) || null, width: rec.width || null, height: rec.height || null };
             mediaInfoCache.set(mid, info);
           }
         }
@@ -2062,7 +2180,7 @@
       categoryManual: !!m.categoryManual,
       media: (Array.isArray(m.media) ? m.media : []).filter(x => x && x.id).map(x => ({
         id: x.id, type: x.type || 'image', mime: x.mime || '', name: x.name || '',
-        width: x.width || null, height: x.height || null
+        size: x.size || null, width: x.width || null, height: x.height || null
       }))
     };
   }
@@ -2131,8 +2249,9 @@
         height: md.height || bin.height || null, blob: base64ToBlob(bin.data, mime),
         createdAt: bin.createdAt || new Date().toISOString()
       };
+      rec.size = rec.blob.size || md.size || bin.size || null;
       await dbApi.putMedia(rec);
-      mediaInfoCache.set(md.id, { type: rec.type, mime: rec.mime, name: rec.name, width: rec.width, height: rec.height });
+      mediaInfoCache.set(md.id, { type: rec.type, mime: rec.mime, name: rec.name, size: rec.size, width: rec.width, height: rec.height });
       markMediaSynced(md.id);
       return rec;
     } catch (e) { return null; }
@@ -2209,6 +2328,7 @@
         try {
           const body = JSON.stringify({
             id: rec.id, memoId: rm.id, type: rec.type, mime: rec.mime, name: rec.name || '',
+            size: rec.size || (rec.blob.size || null),
             width: rec.width || null, height: rec.height || null, createdAt: rec.createdAt || null,
             data: await blobToBase64(rec.blob)
           });

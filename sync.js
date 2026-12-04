@@ -17,6 +17,8 @@
   var REPO = 'my-sync-data';
   var BRANCH = 'main';
   var MAX_B64 = 900 * 1024; /* Contents API 단일 파일 권장 한도(약 1MB) 아래로 */
+  /* 미디어는 원본 5MB까지: JSON 안 base64 + 파일 base64 두 겹으로 약 9.3MB가 된다 */
+  var MAX_RAW_B64 = 10 * 1024 * 1024;
 
   /* ---------------- 설정 ---------------- */
   function readCfg() {
@@ -149,7 +151,17 @@
     if (!r.ok) throw err(r.status, '');
     var j = await r.json();
     if (Array.isArray(j)) throw err(0, '폴더 경로입니다.');
-    var text = unb64(j.content);
+    var text;
+    if (!j.content && j.encoding === 'none') {
+      /* 1MB 초과 파일: JSON 응답에는 내용이 없으므로 raw 미디어 타입으로 본문을 받는다 */
+      var hRaw = headers(cfg);
+      hRaw['Accept'] = 'application/vnd.github.raw';
+      var rRaw = await fetch(url, { headers: hRaw, cache: 'no-store' });
+      if (!rRaw.ok) throw err(rRaw.status, '');
+      text = await rRaw.text();
+    } else {
+      text = unb64(j.content);
+    }
     var doc = null;
     try { doc = JSON.parse(text); } catch (e) { throw err(0, '저장된 JSON 을 읽지 못했어요.'); }
     return { doc: doc, sha: j.sha, size: j.size, path: path };
@@ -184,7 +196,7 @@
   async function putRaw(path, b64data, message, cfg) {
     cfg = cfg || readCfg();
     if (!cfg) throw err(0, '토큰 설정이 없습니다.');
-    if (b64data.length > MAX_B64) {
+    if (b64data.length > MAX_RAW_B64) {
       var e = err(0, '파일이 너무 큽니다.'); e.tooLarge = true; throw e;
     }
     var url = API + '/repos/' + enc(cfg.owner) + '/' + enc(cfg.repo) + '/contents/' + path;
@@ -210,7 +222,16 @@
     if (r.status === 404) return { missing: true };
     if (!r.ok) throw err(r.status, '');
     var j = await r.json();
-    return { content: String(j.content || '').replace(/\s+/g, ''), sha: j.sha, size: j.size };
+    var content = String(j.content || '').replace(/\s+/g, '');
+    if (!content && j.encoding === 'none') {
+      /* 1MB 초과 파일은 JSON 응답에 내용이 없다 → raw 미디어 타입으로 다시 받는다 */
+      var hRaw = headers(cfg);
+      hRaw['Accept'] = 'application/vnd.github.raw';
+      var rRaw = await fetch(url, { headers: hRaw, cache: 'no-store' });
+      if (!rRaw.ok) throw err(rRaw.status, '');
+      content = b64(await rRaw.text());
+    }
+    return { content: content, sha: j.sha, size: j.size };
   }
 
   async function remove(path, sha, message, cfg) {
