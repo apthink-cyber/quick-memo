@@ -347,7 +347,7 @@
       <button class="tool-btn" id="voiceTypeBtn" title="말로 쓰기 (음성 받아쓰기)">🎙️ 말로 쓰기</button>
       <button class="tool-btn" id="imageBtn" title="사진 첨부">🖼️ 사진</button>
       <button class="tool-btn" id="audioBtn" title="음성 파일 첨부">🎵 음성 첨부</button>
-      <button class="tool-btn" id="fileBtn" title="파일 첨부 (PDF·엑셀·워드·한글·압축 등, 1개 5MB까지)">📎 파일</button>
+      <button class="tool-btn" id="fileBtn" title="파일 첨부 (PDF·엑셀·워드·한글·압축 등, 1개 10MB까지)">📎 파일</button>
       <input type="file" id="imageInput" accept="image/*" multiple hidden>
       <input type="file" id="audioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
       <input type="file" id="fileInput" multiple hidden>
@@ -478,12 +478,12 @@
         <div class="edit-tools">
           <button class="tool-btn" id="editImageBtn" type="button" title="사진 추가">🖼️ 사진 추가</button>
           <button class="tool-btn" id="editAudioBtn" type="button" title="음성 파일 추가">🎵 음성 추가</button>
-          <button class="tool-btn" id="editFileBtn" type="button" title="파일 추가 (PDF·엑셀·워드·한글·압축 등, 1개 5MB까지)">📎 파일 추가</button>
+          <button class="tool-btn" id="editFileBtn" type="button" title="파일 추가 (PDF·엑셀·워드·한글·압축 등, 1개 10MB까지)">📎 파일 추가</button>
           <input type="file" id="editImageInput" accept="image/*" multiple hidden>
           <input type="file" id="editAudioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
           <input type="file" id="editFileInput" multiple hidden>
         </div>
-        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. 파일은 1개 5MB까지. × 를 누른 첨부는 저장할 때 지워져요.</p>
+        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. 파일은 1개 10MB까지. × 를 누른 첨부는 저장할 때 지워져요.</p>
       </div>
     </div>
     <div class="cat-modal-foot">
@@ -513,8 +513,8 @@
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const fmtDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
 
-  /* 일반 첨부파일은 1개당 원본 5MB까지 */
-  const FILE_MAX = 5 * 1024 * 1024;
+  /* 일반 첨부파일은 1개당 원본 10MB까지 */
+  const FILE_MAX = 10 * 1024 * 1024;
   function fmtSize(n) {
     const b = Math.max(0, Number(n) || 0);
     const trim = s => s.replace(/\.0$/, '');
@@ -1077,7 +1077,7 @@
     }
     renderAttachStrip();
     if (blocked.length) {
-      toast(`파일은 1개당 5MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+      toast(`파일은 1개당 10MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
     } else if (n) {
       toast(n === 1 ? `파일을 첨부했어요 · ${pending[pending.length - 1].name}` : `파일 ${n}개를 첨부했어요`, 2600);
     }
@@ -1720,7 +1720,7 @@
     }
     if (n) renderEditAttach();
     if (blocked.length) {
-      toast(`파일은 1개당 5MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+      toast(`파일은 1개당 10MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
     } else if (n) {
       toast(n === 1 ? '파일을 더했어요 · 저장을 누르면 반영돼요' : `파일 ${n}개를 더했어요 · 저장을 누르면 반영돼요`, 2600);
     }
@@ -2058,7 +2058,8 @@
    * ============================================================ */
   const SYNC_PATH = 'quick-memo/state.json';
   const MEDIA_DIR = 'quick-memo/media/';
-  const MEDIA_MAX_B64 = 10 * 1024 * 1024;
+  /* 원본 10MB 파일은 base64 두 겹(약 18.7MB)이 되므로 20MB까지 허용한다 */
+  const MEDIA_MAX_B64 = 20 * 1024 * 1024;
   const syn = { state: 'off', busy: false, at: '', message: '', timer: null };
   const mediaInfoCache = new Map();  // mediaId -> {type,mime,name,width,height}
   const MEDIA_SYNCED_KEY = 'quick-memo:media-synced';
