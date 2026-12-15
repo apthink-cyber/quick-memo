@@ -351,7 +351,7 @@
       <button class="tool-btn" id="voiceTypeBtn" title="말로 쓰기 (음성 받아쓰기)">🎙️ 말로 쓰기</button>
       <button class="tool-btn" id="imageBtn" title="사진 첨부">🖼️ 사진</button>
       <button class="tool-btn" id="audioBtn" title="음성 파일 첨부">🎵 음성 첨부</button>
-      <button class="tool-btn" id="fileBtn" title="파일 첨부 (PDF·엑셀·워드·한글·압축 등, 1개 10MB까지)">📎 파일</button>
+      <button class="tool-btn" id="fileBtn" title="파일 첨부 (PDF·엑셀·워드·한글·압축·영상 등, 1개 100MB까지)">📎 파일</button>
       <input type="file" id="imageInput" accept="image/*" multiple hidden>
       <input type="file" id="audioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
       <input type="file" id="fileInput" multiple hidden>
@@ -482,12 +482,12 @@
         <div class="edit-tools">
           <button class="tool-btn" id="editImageBtn" type="button" title="사진 추가">🖼️ 사진 추가</button>
           <button class="tool-btn" id="editAudioBtn" type="button" title="음성 파일 추가">🎵 음성 추가</button>
-          <button class="tool-btn" id="editFileBtn" type="button" title="파일 추가 (PDF·엑셀·워드·한글·압축 등, 1개 10MB까지)">📎 파일 추가</button>
+          <button class="tool-btn" id="editFileBtn" type="button" title="파일 추가 (PDF·엑셀·워드·한글·압축·영상 등, 1개 100MB까지)">📎 파일 추가</button>
           <input type="file" id="editImageInput" accept="image/*" multiple hidden>
           <input type="file" id="editAudioInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
           <input type="file" id="editFileInput" multiple hidden>
         </div>
-        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. 파일은 1개 10MB까지. × 를 누른 첨부는 저장할 때 지워져요.</p>
+        <p class="edit-tip">사진은 Ctrl+V로도 붙여넣을 수 있어요. 파일은 1개 100MB까지. × 를 누른 첨부는 저장할 때 지워져요.</p>
       </div>
     </div>
     <div class="cat-modal-foot">
@@ -517,8 +517,8 @@
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const fmtDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
 
-  /* 일반 첨부파일은 1개당 원본 10MB까지 */
-  const FILE_MAX = 10 * 1024 * 1024;
+  /* 일반 첨부파일은 1개당 원본 100MB까지 (동기화 시 7MB 초과 파일은 분할 저장) */
+  const FILE_MAX = 100 * 1024 * 1024;
   function fmtSize(n) {
     const b = Math.max(0, Number(n) || 0);
     const trim = s => s.replace(/\.0$/, '');
@@ -1109,8 +1109,8 @@
   }
 
   function addAudio(file) {
-    const MAX = 25 * 1024 * 1024;
-    if (file.size > MAX) { toast('음성 파일은 25MB까지 첨부할 수 있어요'); return; }
+    const MAX = 100 * 1024 * 1024;
+    if (file.size > MAX) { toast('음성 파일은 100MB까지 첨부할 수 있어요'); return; }
     pending.push({
       tmpId: uid(), type: 'audio', blob: file, mime: file.type || 'audio/mpeg',
       name: file.name || '음성 파일', url: null
@@ -1133,7 +1133,7 @@
     }
     renderAttachStrip();
     if (blocked.length) {
-      toast(`파일은 1개당 10MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+      toast(`파일은 1개당 100MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
     } else if (n) {
       toast(n === 1 ? `파일을 첨부했어요 · ${pending[pending.length - 1].name}` : `파일 ${n}개를 첨부했어요`, 2600);
     }
@@ -1752,8 +1752,8 @@
   }
 
   function addEditAudio(file) {
-    const MAX = 25 * 1024 * 1024;
-    if (file.size > MAX) { toast('음성 파일은 25MB까지 붙일 수 있어요'); return; }
+    const MAX = 100 * 1024 * 1024;
+    if (file.size > MAX) { toast('음성 파일은 100MB까지 붙일 수 있어요'); return; }
     editState.added.push({
       tmpId: uid(), type: 'audio', blob: file, mime: file.type || 'audio/mpeg',
       name: file.name || '음성 파일', url: ''
@@ -1776,7 +1776,7 @@
     }
     if (n) renderEditAttach();
     if (blocked.length) {
-      toast(`파일은 1개당 10MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
+      toast(`파일은 1개당 100MB까지 붙일 수 있어요 · "${blocked[0].name}" (${fmtSize(blocked[0].size)})은 너무 커요`, 4800);
     } else if (n) {
       toast(n === 1 ? '파일을 더했어요 · 저장을 누르면 반영돼요' : `파일 ${n}개를 더했어요 · 저장을 누르면 반영돼요`, 2600);
     }
@@ -1967,10 +1967,15 @@
   }
   function base64ToBlob(b64, mime) {
     const bin = atob(b64);
-    const len = bin.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-    return new Blob([bytes], { type: mime || 'application/octet-stream' });
+    const sliceSize = 512 * 1024;
+    const byteArrays = [];
+    for (let offset = 0; offset < bin.length; offset += sliceSize) {
+      const slice = bin.slice(offset, offset + sliceSize);
+      const bytes = new Uint8Array(slice.length);
+      for (let i = 0; i < slice.length; i++) bytes[i] = slice.charCodeAt(i);
+      byteArrays.push(bytes);
+    }
+    return new Blob(byteArrays, { type: mime || 'application/octet-stream' });
   }
 
   async function exportData(includeMedia) {
@@ -2116,8 +2121,10 @@
    * ============================================================ */
   const SYNC_PATH = 'quick-memo/state.json';
   const MEDIA_DIR = 'quick-memo/media/';
-  /* 원본 10MB 파일은 base64 두 겹(약 18.7MB)이 되므로 20MB까지 허용한다 */
-  const MEDIA_MAX_B64 = 20 * 1024 * 1024;
+  /* 7MB 초과 파일은 7MB 단위로 분할 저장해 최대 100MB까지 안전하게 동기화한다 */
+  const MEDIA_CHUNK_SIZE = 7 * 1024 * 1024;
+  const MEDIA_MAX_SINGLE_RAW = 7 * 1024 * 1024;
+  const MEDIA_MAX_RAW = 100 * 1024 * 1024;
   const syn = { state: 'off', busy: false, at: '', message: '', timer: null };
   const mediaInfoCache = new Map();  // mediaId -> {type,mime,name,width,height}
   const MEDIA_SYNCED_KEY = 'quick-memo:media-synced';
@@ -2300,12 +2307,29 @@
       if (r.missing) return null;
       let bin;
       try { bin = JSON.parse(GHSync.unb64(r.content)); } catch (e) { return null; }
-      if (!bin || !bin.data) return null;
+      if (!bin) return null;
       const mime = md.mime || bin.mime || 'application/octet-stream';
+      let blob;
+      if (bin.chunked && bin.totalChunks > 0) {
+        const parts = [];
+        for (let i = 0; i < bin.totalChunks; i++) {
+          const pr = await GHSync.getRaw(MEDIA_DIR + md.id + '_part' + i + '.json');
+          if (pr.missing) return null;
+          let pbin;
+          try { pbin = JSON.parse(GHSync.unb64(pr.content)); } catch (e) { return null; }
+          if (!pbin || !pbin.data) return null;
+          parts.push(base64ToBlob(pbin.data, mime));
+        }
+        blob = new Blob(parts, { type: mime });
+      } else if (bin.data) {
+        blob = base64ToBlob(bin.data, mime);
+      } else {
+        return null;
+      }
       const rec = {
         id: md.id, memoId: bin.memoId || md.memoId || '', type: md.type || bin.type || 'image',
         mime, name: md.name || bin.name || '', width: md.width || bin.width || null,
-        height: md.height || bin.height || null, blob: base64ToBlob(bin.data, mime),
+        height: md.height || bin.height || null, blob: blob,
         createdAt: bin.createdAt || new Date().toISOString()
       };
       rec.size = rec.blob.size || md.size || bin.size || null;
@@ -2383,17 +2407,40 @@
       for (const md of rm.media || []) {
         if (mediaSynced.has(md.id)) continue;
         const rec = await dbApi.getMedia(md.id);
-        if (!rec) continue;
+        if (!rec || !rec.blob) continue;
+        if (rec.blob.size > MEDIA_MAX_RAW) { skipped++; continue; }
         try {
-          const body = JSON.stringify({
-            id: rec.id, memoId: rm.id, type: rec.type, mime: rec.mime, name: rec.name || '',
-            size: rec.size || (rec.blob.size || null),
-            width: rec.width || null, height: rec.height || null, createdAt: rec.createdAt || null,
-            data: await blobToBase64(rec.blob)
-          });
-          const content = GHSync.b64(body);
-          if (content.length > MEDIA_MAX_B64) { skipped++; continue; }
-          await GHSync.putRaw(MEDIA_DIR + md.id + '.json', content, '빠른 메모 미디어 ' + md.id);
+          if (rec.blob.size > MEDIA_MAX_SINGLE_RAW) {
+            const totalChunks = Math.ceil(rec.blob.size / MEDIA_CHUNK_SIZE);
+            for (let i = 0; i < totalChunks; i++) {
+              const start = i * MEDIA_CHUNK_SIZE;
+              const end = Math.min(start + MEDIA_CHUNK_SIZE, rec.blob.size);
+              const sliceB64 = await blobToBase64(rec.blob.slice(start, end));
+              const chunkBody = JSON.stringify({
+                id: rec.id, index: i, total: totalChunks, data: sliceB64
+              });
+              await GHSync.putRaw(
+                MEDIA_DIR + md.id + '_part' + i + '.json',
+                GHSync.b64(chunkBody),
+                `빠른 메모 미디어 조각 ${md.id} (${i + 1}/${totalChunks})`
+              );
+            }
+            const descBody = JSON.stringify({
+              id: rec.id, memoId: rm.id, type: rec.type, mime: rec.mime, name: rec.name || '',
+              size: rec.size || rec.blob.size || null,
+              width: rec.width || null, height: rec.height || null, createdAt: rec.createdAt || null,
+              chunked: true, chunkSize: MEDIA_CHUNK_SIZE, totalChunks
+            });
+            await GHSync.putRaw(MEDIA_DIR + md.id + '.json', GHSync.b64(descBody), '빠른 메모 미디어 정보 ' + md.id);
+          } else {
+            const body = JSON.stringify({
+              id: rec.id, memoId: rm.id, type: rec.type, mime: rec.mime, name: rec.name || '',
+              size: rec.size || (rec.blob.size || null),
+              width: rec.width || null, height: rec.height || null, createdAt: rec.createdAt || null,
+              data: await blobToBase64(rec.blob)
+            });
+            await GHSync.putRaw(MEDIA_DIR + md.id + '.json', GHSync.b64(body), '빠른 메모 미디어 ' + md.id);
+          }
           markMediaSynced(md.id);
           uploaded++;
         } catch (e) { skipped++; }
@@ -2407,6 +2454,18 @@
       try {
         const r = await GHSync.getRaw(MEDIA_DIR + id + '.json');
         if (r.missing) { delete deadMedia[id]; continue; }
+        let bin = null;
+        try { bin = JSON.parse(GHSync.unb64(r.content)); } catch (e) {}
+        if (bin && bin.chunked && bin.totalChunks > 0) {
+          for (let i = 0; i < bin.totalChunks; i++) {
+            try {
+              const pr = await GHSync.getRaw(MEDIA_DIR + id + '_part' + i + '.json');
+              if (!pr.missing && pr.sha) {
+                await GHSync.remove(MEDIA_DIR + id + '_part' + i + '.json', pr.sha, '빠른 메모 미디어 조각 삭제 ' + id);
+              }
+            } catch (e) {}
+          }
+        }
         await GHSync.remove(MEDIA_DIR + id + '.json', r.sha, '빠른 메모 미디어 삭제 ' + id);
         delete deadMedia[id];
       } catch (e) { /* 다음 동기화에 다시 시도 */ }

@@ -17,8 +17,8 @@
   var REPO = 'my-sync-data';
   var BRANCH = 'main';
   var MAX_B64 = 900 * 1024; /* Contents API 단일 파일 권장 한도(약 1MB) 아래로 */
-  /* 미디어는 원본 10MB까지: JSON 안 base64 + 파일 base64 두 겹으로 약 18.7MB가 된다 */
-  var MAX_RAW_B64 = 20 * 1024 * 1024;
+  /* 미디어는 원본 7MB 초과 시 분할 저장되며, 단일 요청은 최대 30MB base64까지 허용 */
+  var MAX_RAW_B64 = 30 * 1024 * 1024;
 
   /* ---------------- 설정 ---------------- */
   function readCfg() {
