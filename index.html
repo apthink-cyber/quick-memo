@@ -114,10 +114,11 @@
   }
   .composer textarea::placeholder{color:var(--faint)}
   .attach-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
-  .attach-chip{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card-2);padding:6px;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);max-width:100%}
-  .attach-chip img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block}
-  .attach-chip .name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .attach-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .attach-chip{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card-2);padding:6px 18px 6px 6px;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);max-width:100%;min-width:0}
+  .attach-chip img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block;flex:0 0 auto}
+  /* 파일명은 말줄임 없이 줄바꿈해서 끝까지 보여 준다 */
+  .attach-chip .name{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all;line-height:1.45;color:var(--text);text-align:left}
+  .attach-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
   .attach-chip .ico{font-size:20px;line-height:1}
   .attach-chip .x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
   .composer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -175,12 +176,13 @@
   .thumb img{width:104px;height:104px;object-fit:cover;display:block}
   .audio-row{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:2px}
   .audio-row audio{width:100%;height:38px}
-  .file-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid var(--line);background:var(--card-2);border-radius:12px;padding:9px 12px;font-size:.78rem;color:var(--text);text-decoration:none;line-height:1.35}
+  .file-chip{display:flex;align-items:flex-start;gap:8px;max-width:100%;min-width:0;border:1px solid var(--line);background:var(--card-2);border-radius:12px;padding:9px 12px;font-size:.78rem;color:var(--text);text-decoration:none;line-height:1.5}
   .file-chip:hover{border-color:var(--line-strong);background:var(--card)}
   .file-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .file-chip .ico{font-size:17px;line-height:1;flex:0 0 auto}
-  .file-chip .name{max-width:min(56vw,300px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;min-width:0}
-  .file-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .file-chip .ico{font-size:17px;line-height:1.5;flex:0 0 auto}
+  /* 긴 파일명도 잘리지 않고 카드 폭 안에서 여러 줄로 전부 보이게 */
+  .file-chip .name{flex:1 1 auto;min-width:0;max-width:100%;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all}
+  .file-chip .size{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto;line-height:1.5}
   .audio-hint{font-size:.72rem;color:var(--faint);line-height:1.4}
   .memo-foot{display:flex;justify-content:flex-end;margin-top:8px;opacity:0;transition:opacity .15s}
   .memo:hover .memo-foot,.memo:focus-within .memo-foot{opacity:1}
