@@ -29,6 +29,7 @@
     --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
     --shadow-sm:0 1px 2px rgba(16,24,40,.05);
     --danger:#e5484d;
+    --ok:#0e9f6e;
     --radius:18px;
     --c-work:#3b6ef6; --c-work-bg:#eaf0ff;
     --c-invest:#0e9f6e; --c-invest-bg:#e7f7f0;
@@ -52,6 +53,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
     --shadow-sm:0 1px 2px rgba(0,0,0,.4);
     --danger:#ff6b70;
+    --ok:#4fd1a5;
     --c-work:#8fb0ff; --c-work-bg:#1b2540;
     --c-invest:#4fd1a5; --c-invest-bg:#112c24;
     --c-idea:#b99cff; --c-idea-bg:#241d3c;
@@ -187,11 +189,12 @@
   .memo-foot{display:flex;justify-content:flex-end;margin-top:8px;opacity:0;transition:opacity .15s}
   .memo:hover .memo-foot,.memo:focus-within .memo-foot{opacity:1}
   @media (hover:none){ .memo-foot{opacity:1} }
-  .del-btn,.edit-btn{border:0;background:none;color:var(--faint);font-size:.75rem;cursor:pointer;padding:4px 2px}
+  .del-btn,.edit-btn,.copy-btn{border:0;background:none;color:var(--faint);font-size:.75rem;cursor:pointer;padding:4px 2px;white-space:nowrap;flex:0 0 auto;line-height:1.4}
   .del-btn:hover{color:var(--danger)}
-  .edit-btn{color:var(--muted)}
-  .edit-btn:hover{color:var(--accent)}
-  .memo-acts{display:flex;align-items:center;gap:12px}
+  .edit-btn,.copy-btn{color:var(--muted)}
+  .edit-btn:hover,.copy-btn:hover{color:var(--accent)}
+  .copy-btn.copied,.copy-btn.copied:hover{color:var(--ok,#0e9f6e)}
+  .memo-acts{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;margin-left:auto;max-width:100%}
   .memo-edited{font-size:.68rem;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 7px;line-height:1.6;white-space:nowrap;cursor:default}
   /* ---------- 메모 수정 ---------- */
   .edit-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:.76rem;color:var(--muted)}
@@ -539,6 +542,38 @@
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* 메모 텍스트 클립보드 복사: Clipboard API 우선, 모바일·인앱 웹뷰는 textarea+execCommand로 대체 */
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    const prevFocus = document.activeElement;
+    let ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      if (/ipad|iphone|ipod/i.test(navigator.userAgent)) {
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        ta.setSelectionRange(0, 999999);
+      }
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+    return ok;
   }
 
   /* ============================================================
@@ -898,6 +933,7 @@
         <div class="memo-media" data-media="${m.id}"></div>
         <div class="memo-foot">
           <div class="memo-acts">
+            ${(m.text || '').trim() ? `<button class="copy-btn" data-act="copy" data-id="${m.id}" title="이 메모 텍스트 복사">📋 복사</button>` : ''}
             <button class="edit-btn" data-act="edit" data-id="${m.id}" title="이 메모 수정">✏️ 수정</button>
             <button class="del-btn" data-act="del" data-id="${m.id}">삭제</button>
           </div>
@@ -1877,6 +1913,22 @@
     const act = actEl.dataset.act;
     const id = actEl.dataset.id;
     if (act === 'cat') { openCatMenu(actEl, { kind: 'memo', id }); return; }
+    if (act === 'copy') {
+      const m = memos.find(x => x.id === id);
+      const text = m ? String(m.text || '').replace(/\s+$/, '') : '';
+      if (!text) { toast('복사할 텍스트가 없어요'); return; }
+      const ok = await copyTextToClipboard(text);
+      if (!ok) { toast('복사하지 못했어요 · 길게 눌러 선택해 복사해 주세요', 3200); return; }
+      if (!actEl.dataset.label) actEl.dataset.label = actEl.textContent;
+      actEl.textContent = '복사됨 ✓';
+      actEl.classList.add('copied');
+      clearTimeout(actEl._copyTimer);
+      actEl._copyTimer = setTimeout(() => {
+        actEl.textContent = actEl.dataset.label || '📋 복사';
+        actEl.classList.remove('copied');
+      }, 1500);
+      return;
+    }
     if (act === 'edit') { openEditModal(id); return; }
     if (act === 'more') {
       if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
