@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="제목 없이 바로 쓰는 개인 웹 메모장. 날짜 자동 기록, 자동 분류, 사진·음성 첨부.">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f9">
 <title>빠른 메모 · Quick Memo</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('ui_theme_mode');if(t!=='light'&&t!=='dark')t=null;if(!t){var o=localStorage.getItem('quick-memo:theme');if(o==='light'||o==='dark')t=o;}}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -94,6 +98,11 @@
   .icon-btn{width:38px;height:38px;justify-content:center;padding:0;font-size:1rem}
   .icon-btn:hover,.ghost-btn:hover{border-color:var(--line-strong)}
   .icon-btn:active,.ghost-btn:active{transform:scale(.96)}
+  .theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);flex:0 0 auto}
+  .theme-toggle span{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1;color:var(--muted);white-space:nowrap}
+  :root[data-theme="light"] .theme-toggle .tt-light{background:var(--text);color:var(--bg);box-shadow:var(--shadow-sm)}
+  :root[data-theme="dark"] .theme-toggle .tt-dark{background:var(--text);color:var(--bg);box-shadow:var(--shadow-sm)}
+  @media (max-width:520px){.theme-toggle span{padding:0 7px;font-size:10.5px}}
   .menu-wrap{position:relative}
   .menu{
     position:absolute;right:0;top:calc(100% + 8px);min-width:240px;background:var(--card);border:1px solid var(--line);
@@ -328,7 +337,9 @@
     </div>
     <div class="grow"></div>
     <div class="header-actions">
-      <button class="icon-btn" id="themeBtn" title="다크/라이트 모드" aria-label="다크/라이트 모드 전환">🌙</button>
+      <button class="theme-toggle" id="themeBtn" type="button" title="화이트/다크 테마 전환" aria-label="라이트/다크 테마 전환">
+        <span class="tt-light">☀️ 화이트</span><span class="tt-dark">🌙 다크</span>
+      </button>
       <button class="ghost-btn" id="syncBtn" title="GitHub 동기화">☁️ <span class="label" id="syncLabel">동기화</span></button>
       <div class="menu-wrap">
         <button class="ghost-btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">⬇️ <span class="label">내보내기</span></button>
@@ -846,17 +857,21 @@
   /* ============================================================
    * 4. 테마
    * ============================================================ */
-  const THEME_KEY = 'quick-memo:theme';
+  const THEME_KEY = 'ui_theme_mode';
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    $('#themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+    const tb = $('#themeBtn');
+    if (tb) tb.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1014' : '#f4f5f7');
   }
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(dark ? 'dark' : 'light');
+    let saved = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+      if (saved !== 'light' && saved !== 'dark') saved = localStorage.getItem('quick-memo:theme');
+    } catch (e) {}
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
   }
   $('#themeBtn').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
